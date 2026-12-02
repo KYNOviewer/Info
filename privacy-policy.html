@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KYNO Privacy Policy</title>
+<meta name="description" content="Privacy policy of KYNO, an unofficial browser extension with the programs of nine Prague cinemas.">
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #ffffff;
+    --fg: #1b1b1f;
+    --muted: #5f636a;
+    --line: #e6e6ea;
+    --box: #f4f4f7;
+    --link: #1c6bc4;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #18181b;
+      --fg: #ececf1;
+      --muted: #a0a0a8;
+      --line: #2d2d33;
+      --box: #222227;
+      --link: #74b4ff;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { background: var(--bg); }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+  nav { display: flex; gap: 16px; margin-bottom: 24px; font-size: 14px; }
+  h1 { margin: 0 0 4px; font-size: 30px; line-height: 1.2; }
+  h2 { margin: 36px 0 8px; font-size: 20px; line-height: 1.3; }
+  p, ul { margin: 0 0 12px; }
+  ul { padding-left: 22px; }
+  li { margin-bottom: 6px; }
+  a { color: var(--link); }
+  code { font: 0.9em ui-monospace, Consolas, monospace; overflow-wrap: anywhere; }
+  .updated { color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+  .summary {
+    padding: 14px 18px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--box);
+  }
+  .summary p:last-child { margin-bottom: 0; }
+  hr { margin: 56px 0; border: 0; border-top: 1px solid var(--line); }
+</style>
+</head>
+<body>
+<main>
+  <nav aria-label="Language"><a href="#en">English</a><a href="#cs" lang="cs">Česky</a></nav>
+
+  <article id="en">
+    <h1>KYNO Privacy Policy</h1>
+    <p class="updated">Last updated: 1 December 2026 · applies to version 1.0.0 and later</p>
+
+    <div class="summary">
+      <p>KYNO is a browser extension that shows the programs of nine Prague cinemas in one list. It has no accounts,
+        no analytics, no advertising and no servers of its own. <strong>It collects no personal data, and nothing you
+        do in it is sent to its author or to anyone else.</strong> What it saves stays in your browser.</p>
+    </div>
+
+    <h2>Who this is from</h2>
+    <p>KYNO is made by Fachman, an individual developer. It is unofficial: it is not affiliated with, endorsed by or
+      connected to any of the cinemas, ČSFD or Letterboxd.</p>
+
+    <h2>What the extension downloads</h2>
+    <p>The requests KYNO makes on its own are:</p>
+    <ul>
+      <li><strong>The cinemas' programs</strong>, from the public websites of Kino Aero, Bio Oko, Kino Lucerna, Kino
+        Světozor, Kino Přítomnost (the Aerofilms cinemas), Kino Kavalírka, Kino Atlas, Kino Pilotů and Kino MAT, and
+        some of their film pages for film lengths and links. With English film titles shown, also the English pages
+        of the Aerofilms cinemas. These requests carry no cookies or other credentials.</li>
+      <li><strong>Film posters</strong> in the By film view, from the addresses the cinemas' websites give (for Kino
+        Pilotů, its ticketing provider's image library, <code>attendio-library.attendio.online</code>), without
+        telling those servers which page asked.</li>
+      <li><strong>Map images</strong>, only while the Map view is open, from CARTO
+        (<code>basemaps.cartocdn.com</code>).</li>
+    </ul>
+    <p>Like any download, these let the server see the usual information of a request, such as your IP address and
+      browser. KYNO adds nothing about you to them.</p>
+
+    <h2>What is saved in your browser</h2>
+    <p>KYNO keeps the following in your browser's local extension storage. None of it leaves your computer.</p>
+    <ul>
+      <li>Your settings: language, view, the cinemas you picked, travel times and the like.</li>
+      <li>The downloaded programs, so the list shows at once and stays readable when a website is down.</li>
+      <li>For the "Rate on ČSFD / Letterboxd" reminder: the screenings whose ticket button you clicked (title, cinema
+        and time). They are deleted after 14 days, or when you rate the film or dismiss the reminder.</li>
+      <li>The films you watch with Rememberfilm: the film, the conditions you set and which matching screenings you
+        have seen. They stay until you delete them or their last date passes.</li>
+      <li>Where the popup was (day, search, scroll position), so it opens there again within 30 minutes. This is kept
+        in the browser's memory only and is gone when the browser closes.</li>
+      <li>Only if you switch on reading your ratings: what was read from the film site (see below).</li>
+    </ul>
+
+    <h2>Your ČSFD or Letterboxd ratings (optional, off by default)</h2>
+    <p>If you switch on reading your ratings in Options, the browser asks you to allow access to the one film site
+      you picked, <code>www.csfd.cz</code> or <code>letterboxd.com</code>. A script then runs on that site's film
+      pages, and on your "Chci vidět" list or watchlist, when you open them yourself. It reads the film's names, the
+      site's average rating, your own rating, and whether the film is on your list, and saves them in the
+      extension's storage. It makes no requests of its own and sends nothing anywhere; KYNO never downloads anything
+      from ČSFD or Letterboxd.</p>
+    <p>With this on, the same script shows a "Screening in Prague" box on the site's film pages, drawn from the
+      programs already saved. Because the box is part of the site's page, the site's own scripts could notice that
+      the extension is installed. You can switch the box off in Options.</p>
+    <p>Switching rating reading off, or switching to the other film site, removes the access and deletes everything
+      saved from that site.</p>
+
+    <h2>Links you click</h2>
+    <p>Screenings, ticket buttons, ČSFD and Letterboxd links, cinema names and the map's Directions link open
+      ordinary pages in a new tab, where the browser sends that website its cookies as usual. For the Aerofilms
+      cinemas, a ticket button sends the same form as the cinema's own button to its ticket system
+      (<code>tickets.colosseum.eu</code>). The Directions link gives the maps service (Google Maps, Mapy.com or Apple
+      Maps, as you pick) only the cinema's location.</p>
+
+    <h2>What KYNO does not do</h2>
+    <ul>
+      <li>It does not collect, sell or share personal data, and does not transfer data to third parties.</li>
+      <li>It does not use analytics, tracking, advertising or cookies of its own.</li>
+      <li>It does not read your browsing history or pages other than those named above.</li>
+      <li>It does not use any data for purposes unrelated to showing the cinema programs, or to determine
+        creditworthiness or for lending.</li>
+    </ul>
+
+    <h2>Permissions</h2>
+    <ul>
+      <li><strong>The nine cinema websites</strong>: to download their programs.</li>
+      <li><strong>storage</strong>: to save what is listed above, in your browser.</li>
+      <li><strong>alarms</strong>: to recount the number on the toolbar icon every 30 minutes, from saved data.</li>
+      <li><strong>scripting</strong>, and the optional access to <code>www.csfd.cz</code> or
+        <code>letterboxd.com</code>: only for reading your ratings, when you switch it on.</li>
+    </ul>
+
+    <h2>Deleting your data</h2>
+    <p>Removing the extension deletes everything it saved. Switching off rating reading deletes what was read from
+      the film site. Reminders and Rememberfilm watchers can be deleted in the extension.</p>
+
+    <h2>Changes</h2>
+    <p>If what KYNO does with data changes, this page is updated before that version is published, with a new date
+      above.</p>
+
+    <h2>Contact</h2>
+    <p>Questions about this policy: <a href="mailto:fachmanboulevard@gmail.com">fachmanboulevard@gmail.com</a>.</p>
+  </article>
+
+  <hr>
+
+  <article id="cs" lang="cs">
+    <h1>Zásady ochrany soukromí KYNO</h1>
+    <p class="updated">Naposledy upraveno: 1. prosince 2026 · platí pro verzi 1.0.0 a novější</p>
+
+    <div class="summary">
+      <p>KYNO je rozšíření prohlížeče, které ukazuje programy devíti pražských kin v jednom přehledu. Nemá účty,
+        analytiku, reklamy ani vlastní servery. <strong>Nesbírá žádné osobní údaje a nic z toho, co v něm děláte, se
+        neodesílá autorovi ani nikomu jinému.</strong> Co si uloží, zůstává ve vašem prohlížeči.</p>
+    </div>
+
+    <h2>Kdo za rozšířením stojí</h2>
+    <p>KYNO vytváří Fachman, soukromý vývojář. Je neoficiální: nesouvisí s žádným z kin, s ČSFD ani s Letterboxd, není
+      jimi podporováno ani schváleno.</p>
+
+    <h2>Co rozšíření stahuje</h2>
+    <p>Požadavky, které KYNO posílá samo od sebe:</p>
+    <ul>
+      <li><strong>Programy kin</strong> z veřejných webů Kina Aero, Bio Oko, Kina Lucerna, Kina Světozor, Kina
+        Přítomnost (kina Aerofilms), Kina Kavalírka, Kina Atlas, Kina Pilotů a Kina MAT, a některé jejich stránky
+        filmů kvůli délce filmu a odkazům. Když se zobrazují anglické názvy, i anglické stránky kin Aerofilms.
+        Tyto požadavky neposílají cookies ani jiné přihlašovací údaje.</li>
+      <li><strong>Plakáty filmů</strong> v zobrazení Podle filmu, z adres, které uvádějí weby kin (u Kina Pilotů
+        knihovna obrázků jeho prodejce vstupenek, <code>attendio-library.attendio.online</code>), aniž by se tyto
+        servery dozvěděly, která stránka se ptá.</li>
+      <li><strong>Mapové podklady</strong>, jen když je otevřená Mapa, od služby CARTO
+        (<code>basemaps.cartocdn.com</code>).</li>
+    </ul>
+    <p>Jako u každého stahování server vidí běžné údaje požadavku, například vaši IP adresu a prohlížeč. KYNO k nim
+      o vás nic nepřidává.</p>
+
+    <h2>Co se ukládá ve vašem prohlížeči</h2>
+    <p>KYNO si v místním úložišti rozšíření ve vašem prohlížeči uchovává následující. Nic z toho neopouští váš
+      počítač.</p>
+    <ul>
+      <li>Vaše nastavení: jazyk, zobrazení, vybraná kina, doby cesty a podobně.</li>
+      <li>Stažené programy, aby se přehled ukázal hned a dal se číst, i když je některý web nedostupný.</li>
+      <li>Pro připomínku „Ohodnotit na ČSFD / Letterboxd“: projekce, u kterých jste klikli na vstupenky (název, kino a
+        čas). Mažou se po 14 dnech, nebo když film ohodnotíte či připomínku skryjete.</li>
+      <li>Filmy, které hlídáte v Pamatováčku: film, podmínky, které jste nastavili, a které odpovídající projekce
+        jste už viděli. Zůstávají, dokud je nesmažete nebo dokud neuplyne jejich poslední datum.</li>
+      <li>Kde byl přehled (den, hledání, posunutí), aby se do 30 minut otevřel na stejném místě. Uchovává se jen
+        v paměti prohlížeče a po jeho zavření zmizí.</li>
+      <li>Jen pokud zapnete načítání hodnocení: co bylo načteno z filmového webu (viz níže).</li>
+    </ul>
+
+    <h2>Vaše hodnocení z ČSFD nebo Letterboxd (volitelné, ve výchozím stavu vypnuté)</h2>
+    <p>Když v Nastavení zapnete načítání svých hodnocení, prohlížeč se zeptá, zda rozšíření smí přistupovat k jednomu
+      vybranému filmovému webu, <code>www.csfd.cz</code> nebo <code>letterboxd.com</code>. Na stránkách filmů tohoto
+      webu a na vašem seznamu Chci vidět nebo watchlistu pak běží skript, když je sami otevřete. Přečte názvy filmu,
+      průměrné hodnocení webu, vaše hodnocení a to, zda je film na vašem seznamu, a uloží je do úložiště rozšíření.
+      Sám nic nestahuje a nikam nic neposílá; KYNO z ČSFD ani z Letterboxd nikdy nic nestahuje.</p>
+    <p>Když je to zapnuté, stejný skript ukazuje na stránkách filmů rámeček „Promítá se v Praze“ z už uložených programů.
+      Protože je rámeček součástí stránky, skripty webu by mohly poznat, že máte rozšíření nainstalované. Rámeček
+      lze v Nastavení vypnout.</p>
+    <p>Vypnutím načítání hodnocení, nebo přepnutím na druhý filmový web, se přístup odebere a vše, co bylo z webu
+      uloženo, se smaže.</p>
+
+    <h2>Odkazy, na které kliknete</h2>
+    <p>Projekce, tlačítka na vstupenky, odkazy na ČSFD a Letterboxd, názvy kin a odkaz Navigovat na mapě otevírají
+      běžné stránky v nové kartě, kde prohlížeč posílá webu jeho cookies jako obvykle. U kin Aerofilms tlačítko na
+      vstupenky odešle do jejich prodejního systému (<code>tickets.colosseum.eu</code>) stejný formulář jako tlačítko
+      kina. Odkaz Navigovat předá mapové službě (Google Maps, Mapy.com nebo Apple Maps, podle vaší volby) jen polohu
+      kina.</p>
+
+    <h2>Co KYNO nedělá</h2>
+    <ul>
+      <li>Nesbírá, neprodává ani nesdílí osobní údaje a nepředává data třetím stranám.</li>
+      <li>Nepoužívá analytiku, sledování, reklamu ani vlastní cookies.</li>
+      <li>Nečte historii prohlížení ani jiné stránky než ty uvedené výše.</li>
+      <li>Nepoužívá žádná data k jiným účelům než k zobrazení programů kin, ani k posuzování úvěruschopnosti či pro
+        účely půjček.</li>
+    </ul>
+
+    <h2>Oprávnění</h2>
+    <ul>
+      <li><strong>Weby devíti kin</strong>: ke stažení jejich programů.</li>
+      <li><strong>storage</strong>: k uložení toho, co je uvedeno výše, ve vašem prohlížeči.</li>
+      <li><strong>alarms</strong>: k přepočítání čísla na ikoně v liště každých 30 minut z uložených dat.</li>
+      <li><strong>scripting</strong> a volitelný přístup k <code>www.csfd.cz</code> nebo <code>letterboxd.com</code>:
+        jen pro načítání vašich hodnocení, když ho zapnete.</li>
+    </ul>
+
+    <h2>Smazání vašich dat</h2>
+    <p>Odebráním rozšíření se smaže vše, co uložilo. Vypnutím načítání hodnocení se smaže, co bylo načteno
+      z filmového webu. Připomínky a hlídání v Pamatováčku lze smazat přímo v rozšíření.</p>
+
+    <h2>Změny</h2>
+    <p>Pokud se změní, co KYNO s daty dělá, tato stránka se upraví dřív, než taková verze vyjde, s novým datem
+      nahoře.</p>
+
+    <h2>Kontakt</h2>
+    <p>Dotazy k těmto zásadám: <a href="mailto:fachmanboulevard@gmail.com">fachmanboulevard@gmail.com</a>.</p>
+  </article>
+</main>
+</body>
+</html>

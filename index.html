@@ -1,0 +1,2909 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>KYNO – Prague Cinema Program</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="KYNO is a free browser extension that puts the programs of nine Prague cinemas into one day-by-day list: Aero, Bio Oko, Lucerna, Světozor, Přítomnost, Kavalírka, Atlas, Pilotů and MAT.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="KYNO – Prague Cinema Program">
+<meta property="og:description" content="Nine Prague cinemas, one program. A free browser extension with every screening at Aero, Bio Oko, Lucerna, Světozor, Přítomnost, Kavalírka, Atlas, Pilotů and MAT.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Cdefs%3E%3ClinearGradient id='b' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%232d3c70'/%3E%3Cstop offset='1' stop-color='%23141a31'/%3E%3C/linearGradient%3E%3ClinearGradient id='t' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23ffc94a'/%3E%3Cstop offset='1' stop-color='%23f59f00'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect x='4' y='4' width='120' height='120' rx='28' fill='url(%23b)'/%3E%3Cg transform='rotate(-14 64 64)'%3E%3Cpath fill='url(%23t)' d='M30 38H98a8 8 0 0 1 8 8v9a9 9 0 0 0 0 18v9a8 8 0 0 1-8 8H30a8 8 0 0 1-8-8v-9a9 9 0 0 0 0-18v-9a8 8 0 0 1 8-8z'/%3E%3Cg fill='%23141a31'%3E%3Crect x='84' y='45' width='4' height='6' rx='2'/%3E%3Crect x='84' y='56' width='4' height='6' rx='2'/%3E%3Crect x='84' y='67' width='4' height='6' rx='2'/%3E%3Crect x='84' y='78' width='4' height='6' rx='2'/%3E%3C/g%3E%3Cpath d='M45 51L67 64L45 77Z' fill='%23141a31' stroke='%23141a31' stroke-width='5' stroke-linejoin='round'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Sans:wght@400..700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+  /* Layout: a printed cinema program. Condensed headline type, the nine house
+     colours as the only ornament, and the real popup as the picture.
+     Dark first (the icon's navy night), with a light version. */
+  :root {
+    --bg: #0d1120;
+    --surface: #141a2e;
+    --fg: #eceef6;
+    --muted: #9aa1bf;
+    --line: #252b46;
+    --gold: #ffc94a;
+    --gold-deep: #f59f00;
+    --gold-text: #ffc94a;
+    --on-gold: #141a31;
+    --shadow: 0 30px 70px -28px #000000cc, 0 0 0 1px #ffffff08;
+
+    /* the closing band keeps the icon's navy in both themes */
+    --band-1: #2d3c70;
+    --band-2: #141a31;
+    --band-fg: #eceef6;
+    --band-muted: #b6bcd6;
+
+    --display: "Archivo", "Arial Narrow", "Roboto Condensed", sans-serif;
+    --body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+    --ui: system-ui, "Segoe UI", Roboto, sans-serif; /* the popup's own font, in the mockups */
+
+    /* the popup's colours (popup.css), dark */
+    --p-bg: #18181b;
+    --p-fg: #ececf1;
+    --p-muted: #9a9aa3;
+    --p-line: #2d2d33;
+    --p-chip: #26262c;
+    --p-hover: #212126;
+    --p-accent: #ececf1;
+    --p-accent-fg: #18181b;
+    --p-star: #f0b429;
+    --p-watch: #ff6b6b;
+    --p-hurry: #ff922b;
+    --p-now: #e03131;
+    --p-eng: #1c7ed6;
+    --p-pill-fg: #1b1b1f;
+
+    /* each cinema's colour, as in the extension */
+    --c-aero: #e8590c;
+    --c-oko: #2f9e44;
+    --c-lucerna: #c92a2a;
+    --c-svetozor: #1c7ed6;
+    --c-pritomnost: #7048e8;
+    --c-kavalirka: #0c8599;
+    --c-atlas: #d6336c;
+    --c-pilotu: #b08000;
+    --c-mat: #66a80f;
+
+    --ticket: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill-rule='evenodd' d='M3.5 5.5H20.5A1.5 1.5 0 0 1 22 7V9.8A2.2 2.2 0 0 0 22 14.2V17A1.5 1.5 0 0 1 20.5 18.5H3.5A1.5 1.5 0 0 1 2 17V14.2A2.2 2.2 0 0 0 2 9.8V7A1.5 1.5 0 0 1 3.5 5.5Z M15.2 7.2h1.7v2.3h-1.7z M15.2 10.85h1.7v2.3h-1.7z M15.2 14.5h1.7v2.3h-1.7z'/%3E%3C/svg%3E");
+    --clock: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12'%3E%3Cpath fill-rule='evenodd' d='M6 0a6 6 0 1 1 0 12A6 6 0 0 1 6 0zm0 1.5a4.5 4.5 0 1 0 0 9 4.5 4.5 0 0 0 0-9zM5.25 3h1.5v2.6l1.9 1.1-.75 1.3-2.65-1.55z'/%3E%3C/svg%3E");
+    --bell: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 22a2 2 0 0 0 2-2h-4a2 2 0 0 0 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4a1.5 1.5 0 0 0-3 0v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1z'/%3E%3C/svg%3E");
+    --bookmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 12'%3E%3Cpath d='M1 0h8a1 1 0 0 1 1 1v11L5 9 0 12V1a1 1 0 0 1 1-1z'/%3E%3C/svg%3E");
+    --pin: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 14'%3E%3Cpath fill-rule='evenodd' d='M5 0a5 5 0 0 1 5 5c0 3.6-5 9-5 9S0 8.6 0 5a5 5 0 0 1 5-5zm0 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4z'/%3E%3C/svg%3E");
+
+    color-scheme: dark;
+  }
+
+  @media (prefers-color-scheme: light) {
+    :root:not([data-theme="dark"]) {
+      --bg: #f3f4f9;
+      --surface: #ffffff;
+      --fg: #141a31;
+      --muted: #535b7a;
+      --line: #d9ddea;
+      --gold-text: #8f5a00;
+      --shadow: 0 30px 60px -30px #141a3166, 0 2px 8px -2px #141a311f, 0 0 0 1px #141a3112;
+      --p-bg: #ffffff;
+      --p-fg: #1b1b1f;
+      --p-muted: #6b6f76;
+      --p-line: #e6e6ea;
+      --p-chip: #f1f1f4;
+      --p-hover: #f6f6f8;
+      --p-accent: #1b1b1f;
+      --p-accent-fg: #ffffff;
+      --p-star: #c98a00;
+      --p-watch: #d63031;
+      --p-hurry: #d9480f;
+      color-scheme: light;
+    }
+  }
+
+  :root[data-theme="light"] {
+    --bg: #f3f4f9;
+    --surface: #ffffff;
+    --fg: #141a31;
+    --muted: #535b7a;
+    --line: #d9ddea;
+    --gold-text: #8f5a00;
+    --shadow: 0 30px 60px -30px #141a3166, 0 2px 8px -2px #141a311f, 0 0 0 1px #141a3112;
+    --p-bg: #ffffff;
+    --p-fg: #1b1b1f;
+    --p-muted: #6b6f76;
+    --p-line: #e6e6ea;
+    --p-chip: #f1f1f4;
+    --p-hover: #f6f6f8;
+    --p-accent: #1b1b1f;
+    --p-accent-fg: #ffffff;
+    --p-star: #c98a00;
+    --p-watch: #d63031;
+    --p-hurry: #d9480f;
+    color-scheme: light;
+  }
+
+  /* ---------- base ---------- */
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { background: var(--bg); scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font: 400 1.0625rem/1.6 var(--body);
+    -webkit-font-smoothing: antialiased;
+  }
+  img, svg { max-width: 100%; }
+  a { color: inherit; }
+  :focus-visible { outline: 2px solid var(--gold-text); outline-offset: 3px; border-radius: 4px; }
+
+  /* one language at a time: every text is there in both, marked by lang */
+  body[data-lang="cs"] [lang="en"],
+  body:not([data-lang="cs"]) [lang="cs"] { display: none !important; }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 1240px;
+    margin-inline: auto;
+    padding-left: max(16px, env(safe-area-inset-left, 0px));
+    padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
+
+  @media (min-width: 720px) {
+    .wrap {
+      padding-left: max(32px, env(safe-area-inset-left, 0px));
+      padding-right: max(32px, env(safe-area-inset-right, 0px));
+    }
+  }
+
+  .kicker {
+    margin: 0;
+    font: 500 0.78rem/1.3 var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--gold-text);
+  }
+
+  h1, h2 {
+    font-family: var(--display);
+    font-stretch: 62%;
+    text-wrap: balance;
+  }
+
+  h2 {
+    margin: 12px 0 0;
+    max-width: 17em;
+    font-size: clamp(2.2rem, 4.8vw, 3.6rem);
+    font-weight: 800;
+    line-height: 0.98;
+    letter-spacing: -0.005em;
+  }
+
+  h3 {
+    margin: 0 0 6px;
+    font: 650 1.1rem/1.3 var(--body);
+    text-wrap: balance;
+  }
+
+  .intro {
+    margin: 18px 0 0;
+    max-width: 38em;
+    color: var(--muted);
+    font-size: 1.12rem;
+  }
+
+  /* ---------- header ---------- */
+
+  .top { padding-block: 18px; }
+
+  .top .wrap {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+    font: 850 1.6rem/1 var(--display);
+    font-stretch: 75%;
+    letter-spacing: 0.04em;
+  }
+
+  .brand svg { width: 34px; height: 34px; flex: none; }
+
+  .nav {
+    display: flex;
+    gap: 24px;
+    margin-left: auto;
+    font-size: 0.95rem;
+  }
+
+  .nav a { color: var(--muted); text-decoration: none; }
+  .nav a:hover { color: var(--fg); }
+
+  .lang {
+    display: inline-flex;
+    flex: none;
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+  }
+
+  .lang button {
+    padding: 7px 11px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    font: 500 0.78rem/1 var(--mono);
+    letter-spacing: 0.06em;
+    cursor: pointer;
+  }
+
+  .lang button:hover { color: var(--fg); }
+  .lang button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+
+  @media (max-width: 820px) {
+    .nav { display: none; }
+    .lang { margin-left: auto; }
+  }
+
+  /* ---------- hero ---------- */
+
+  .hero { padding-block: 28px 72px; }
+
+  .hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    gap: 56px;
+    align-items: center;
+  }
+
+  @media (max-width: 1020px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  }
+
+  h1 {
+    margin: 16px 0 24px;
+    font-size: clamp(3.2rem, 5.6vw, 5.6rem); /* "Nine cinemas." on one line beside the popup */
+    font-weight: 850;
+    line-height: 0.9;
+    text-transform: uppercase;
+    letter-spacing: -0.005em;
+    padding-top: 0.08em; /* room for the háček on Ě */
+  }
+
+  h1 .hl { color: var(--gold-text); }
+
+  @media (max-width: 1020px) {
+    h1 { font-size: clamp(3.2rem, 9vw, 5.6rem); } /* one column: the headline takes the width */
+  }
+
+  .lede {
+    margin: 0;
+    max-width: 32em;
+    font-size: 1.18rem;
+    line-height: 1.55;
+  }
+
+  .cta-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 16px 26px;
+    margin-top: 32px;
+  }
+
+  .note {
+    margin: 18px 0 0;
+    color: var(--muted);
+    font: 0.8rem/1.4 var(--mono);
+    letter-spacing: 0.02em;
+  }
+
+  .more-link {
+    color: var(--fg);
+    font-weight: 600;
+    text-decoration: none;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 2px;
+  }
+
+  .more-link:hover { border-color: var(--fg); }
+
+  /* The main button is a ticket: notches on both sides, a perforation before
+     the stub, and the stub tears off on hover. Each part has its own gold, on
+     ::before, so the stub can move alone and the focus ring isn't masked away. */
+  .ticket {
+    position: relative;
+    isolation: isolate;
+    display: inline-flex;
+    align-items: stretch;
+    color: var(--on-gold);
+    text-decoration: none;
+  }
+
+  .ticket .main,
+  .ticket .stub {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: center;
+  }
+
+  .ticket .main::before,
+  .ticket .stub::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: linear-gradient(180deg, var(--gold), var(--gold-deep));
+  }
+
+  /* the notch on the outer side, and half a hole at each end of the perforation */
+  .ticket .main::before {
+    border-radius: 8px 0 0 8px;
+    -webkit-mask:
+      radial-gradient(circle 9px at 0 50%, #0000 8.5px, #000 9px),
+      radial-gradient(circle 4px at 100% 0, #0000 3.5px, #000 4px),
+      radial-gradient(circle 4px at 100% 100%, #0000 3.5px, #000 4px);
+    mask:
+      radial-gradient(circle 9px at 0 50%, #0000 8.5px, #000 9px),
+      radial-gradient(circle 4px at 100% 0, #0000 3.5px, #000 4px),
+      radial-gradient(circle 4px at 100% 100%, #0000 3.5px, #000 4px);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+
+  .ticket .stub::before {
+    border-radius: 0 8px 8px 0;
+    background:
+      repeating-linear-gradient(180deg, color-mix(in srgb, var(--on-gold) 38%, transparent) 0 5px, #0000 5px 9px) 0 2px / 2px calc(100% - 4px) no-repeat,
+      linear-gradient(180deg, var(--gold), var(--gold-deep));
+    -webkit-mask:
+      radial-gradient(circle 9px at 100% 50%, #0000 8.5px, #000 9px),
+      radial-gradient(circle 4px at 0 0, #0000 3.5px, #000 4px),
+      radial-gradient(circle 4px at 0 100%, #0000 3.5px, #000 4px);
+    mask:
+      radial-gradient(circle 9px at 100% 50%, #0000 8.5px, #000 9px),
+      radial-gradient(circle 4px at 0 0, #0000 3.5px, #000 4px),
+      radial-gradient(circle 4px at 0 100%, #0000 3.5px, #000 4px);
+    -webkit-mask-composite: source-in;
+    mask-composite: intersect;
+  }
+
+  .ticket .main {
+    padding: 17px 22px 17px 28px;
+    font: 700 1.08rem/1 var(--body);
+  }
+
+  .ticket .stub {
+    padding: 17px 24px 17px 20px;
+    font: 600 0.74rem/1 var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    transform-origin: 0 100%;
+    transition: transform 0.32s cubic-bezier(0.3, 1.5, 0.5, 1);
+  }
+
+  /* torn from the top down, as a stub comes off along its perforation */
+  .ticket:hover .stub,
+  .ticket:focus-visible .stub { transform: translate(5px, 2px) rotate(8deg); }
+
+  .ticket:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
+
+  /* the store link: set STORE_URL in the script once the extension is published */
+  body:not(.in-store) .ready,
+  body.in-store .soon { display: none !important; }
+
+  /* the nine cinemas as a strip of their colours */
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(9, minmax(0, 1fr));
+    gap: 8px;
+    margin: 64px 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* each name links to the cinema's website, the colour bar included */
+  .strip a {
+    display: block;
+    padding-top: 9px;
+    border-top: 4px solid var(--c);
+    color: var(--muted);
+    font: 500 0.8rem/1.25 var(--mono);
+    text-decoration: none;
+    overflow-wrap: anywhere;
+    transition: color 0.15s ease;
+  }
+
+  .strip a:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 3px; }
+  .strip a:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
+
+  @media (max-width: 900px) {
+    .strip { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 16px; }
+  }
+
+  .c-aero { --c: var(--c-aero); }
+  .c-oko { --c: var(--c-oko); }
+  .c-lucerna { --c: var(--c-lucerna); }
+  .c-svetozor { --c: var(--c-svetozor); }
+  .c-pritomnost { --c: var(--c-pritomnost); }
+  .c-kavalirka { --c: var(--c-kavalirka); }
+  .c-atlas { --c: var(--c-atlas); }
+  .c-pilotu { --c: var(--c-pilotu); }
+  .c-mat { --c: var(--c-mat); }
+
+  /* ---------- the browser bar over the hero popup ---------- */
+
+  .shot { min-width: 0; }
+
+  .browser {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 10px 8px 14px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+  }
+
+  .browser .dots { display: flex; gap: 6px; }
+  .browser .dots i { width: 10px; height: 10px; border-radius: 50%; background: var(--line); }
+
+  .browser .addr {
+    flex: 1;
+    min-width: 0;
+    height: 26px;
+    border-radius: 999px;
+    background: var(--bg);
+  }
+
+  .browser .ext {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--gold) 22%, transparent);
+  }
+
+  .browser .ext svg { width: 22px; height: 22px; }
+
+  .browser .other {
+    width: 18px;
+    height: 18px;
+    border-radius: 5px;
+    background: var(--line);
+  }
+
+  .badge {
+    position: absolute;
+    right: -5px;
+    bottom: -4px;
+    min-width: 17px;
+    padding: 1px 4px;
+    border-radius: 5px;
+    background: var(--p-watch);
+    color: #fff;
+    font: 700 10px/1.3 var(--ui);
+    text-align: center;
+  }
+
+  .hero .pp { margin: 10px 0 0 auto; max-width: 720px; }
+
+  figcaption {
+    margin-top: 12px;
+    color: var(--muted);
+    font: 0.78rem/1.4 var(--mono);
+    text-align: right;
+  }
+
+  /* ---------- popup mockups (the look of popup.css) ---------- */
+
+  .pp {
+    container-type: inline-size;
+    overflow: hidden;
+    border: 1px solid var(--p-line);
+    border-radius: 12px;
+    background: var(--p-bg);
+    color: var(--p-fg);
+    font: 13px/1.35 var(--ui);
+    text-align: left;
+    box-shadow: var(--shadow);
+  }
+
+  .pp-head { padding: 10px 12px 8px; border-bottom: 1px solid var(--p-line); }
+  .pp-bar { display: flex; align-items: center; gap: 8px; }
+  .pp-name { flex: none; font-size: 15px; font-weight: 650; }
+
+  .pp-search {
+    flex: 1;
+    min-width: 0;
+    height: 28px;
+    display: flex;
+    align-items: center;
+    padding: 0 10px;
+    overflow: hidden;
+    border: 1px solid var(--p-line);
+    border-radius: 7px;
+    background: var(--p-chip);
+    color: var(--p-muted);
+    white-space: nowrap;
+  }
+
+  .pp-seg {
+    display: inline-flex;
+    flex: none;
+    overflow: hidden;
+    border: 1px solid var(--p-line);
+    border-radius: 7px;
+  }
+
+  .pp-seg span { padding: 4px 9px; font-size: 12px; white-space: nowrap; }
+  .pp-seg .on { background: var(--p-accent); color: var(--p-accent-fg); }
+
+  .pp-icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border: 1px solid var(--p-line);
+    border-radius: 7px;
+    color: var(--p-muted);
+    font-size: 14px;
+  }
+
+  .pp-filters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+
+  .pp-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 2px 9px;
+    border: 1px solid var(--p-line);
+    border-radius: 999px;
+    color: var(--p-muted);
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .pp-chip.on { border-color: var(--p-accent); background: var(--p-accent); color: var(--p-accent-fg); }
+
+  .pp-chip .clock {
+    width: 11px;
+    height: 11px;
+    background: currentColor;
+    -webkit-mask: var(--clock) center / contain no-repeat;
+    mask: var(--clock) center / contain no-repeat;
+  }
+
+  .pill {
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--p-star);
+    color: var(--p-pill-fg);
+    font-size: 10.5px;
+    font-weight: 700;
+  }
+
+  .pill.red { background: var(--p-watch); color: #fff; }
+
+  .pp-body { display: grid; grid-template-columns: 116px minmax(0, 1fr); }
+
+  .pp-side {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    padding: 8px;
+    border-right: 1px solid var(--p-line);
+  }
+
+  .pp-day {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 5px 8px;
+    border-radius: 7px;
+    font-size: 12.5px;
+    white-space: nowrap;
+  }
+
+  .pp-day .count { color: var(--p-muted); font-size: 11px; font-variant-numeric: tabular-nums; }
+  .pp-day.on { background: var(--p-accent); color: var(--p-accent-fg); }
+  .pp-day.on .count { color: inherit; opacity: 0.7; }
+  .pp-day .range { color: var(--p-muted); font-size: 11px; }
+  .pp-sep { margin: 7px 0 6px; border-top: 1px solid var(--p-line); }
+  .pp-side .tab { margin-top: auto; }
+
+  .pp-tab {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 8px;
+    border: 1px solid var(--p-line);
+    border-radius: 7px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .pp-tab + .pp-tab { margin-top: 5px; }
+  .pp-tab .pill { margin-left: auto; }
+  .pp-tab .star { color: var(--p-star); }
+
+  .pp-list { min-width: 0; }
+
+  .pp-marker {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 12px;
+    font-size: 11px;
+    font-weight: 650;
+  }
+
+  .pp-marker::after { content: ""; flex: 1; height: 1px; background: currentColor; opacity: 0.6; }
+  .pp-marker.ended { color: var(--p-muted); }
+  .pp-marker.now { color: var(--p-now); }
+
+  .pp-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr) auto;
+    gap: 10px;
+    align-items: center;
+    padding: 7px 12px 7px 9px;
+    border-left: 3px solid var(--c);
+    border-bottom: 1px solid var(--p-line);
+  }
+
+  .pp-row.running {
+    background-image: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--c) 24%, transparent) var(--p),
+      transparent var(--p)
+    );
+  }
+
+  .pp-row.unreachable { opacity: 0.55; }
+
+  .pp-time { font-size: 14px; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+  .pp-time small {
+    display: block;
+    color: var(--p-muted);
+    font-size: 10px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .pp-time small.hurry { color: var(--p-hurry); font-weight: 600; }
+  .pp-main { min-width: 0; }
+  .pp-title { font-weight: 600; }
+  .pp-meta { display: block; margin-top: 1px; color: var(--p-muted); font-size: 12px; }
+
+  .pp-sidecol {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 3px;
+    text-align: right;
+  }
+
+  .pp-where { font-size: 12px; white-space: nowrap; }
+  .pp-where b { color: var(--c); font-weight: 650; }
+  .pp-where .hall { color: var(--p-muted); }
+  .pp-state { color: var(--c); font-size: 11.5px; font-weight: 600; white-space: nowrap; }
+
+  .pp-tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 3px;
+  }
+
+  .pp-tag {
+    display: inline-flex;
+    align-items: center;
+    height: 16px;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: var(--p-chip);
+    color: var(--p-muted);
+    font-size: 10.5px;
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .pp-tag.eng {
+    background: color-mix(in srgb, var(--p-eng) 12%, transparent);
+    color: var(--p-eng);
+    font-weight: 600;
+  }
+
+  .pp-buy {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 1px 7px;
+    border: 1px solid var(--c);
+    border-radius: 5px;
+    color: var(--c);
+    font-size: 11.5px;
+    font-weight: 650;
+    line-height: 1.5;
+    white-space: nowrap;
+  }
+
+  .pp-buy::before {
+    content: "";
+    width: 13px;
+    height: 13px;
+    background: currentColor;
+    -webkit-mask: var(--ticket) center / contain no-repeat;
+    mask: var(--ticket) center / contain no-repeat;
+  }
+
+  .pp-buy.compact { padding: 2px 4px; }
+
+  /* the film site's pill after a title: the site's name in text, no logo */
+  .pp-site {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 0 4px 2px;
+    border: 1px solid var(--p-line);
+    border-radius: 5px;
+    color: var(--p-muted);
+    font-size: 12px;
+    font-weight: 650;
+    line-height: 14px;
+    white-space: nowrap;
+  }
+
+  .pp-site b { font-weight: 700; }
+  .pp-site .avg { margin-left: 4px; font-weight: 500; }
+  .pp-site .mine { margin-left: 3px; color: var(--p-star); letter-spacing: -1px; }
+
+  .pp-site .want {
+    display: inline-block;
+    width: 8px;
+    height: 10px;
+    margin-left: 4px;
+    vertical-align: -1px;
+    background: var(--p-fg);
+    -webkit-mask: var(--bookmark) center / contain no-repeat;
+    mask: var(--bookmark) center / contain no-repeat;
+  }
+
+  /* Rememberfilm's bell: red when the film is watched. The icon is on ::before,
+     so a focused bell button keeps its focus ring. */
+  .bell {
+    display: inline-grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    margin-left: 3px;
+    vertical-align: -4px;
+    border-radius: 4px;
+  }
+
+  .bell::before {
+    content: "";
+    width: 13px;
+    height: 13px;
+    background: var(--p-watch);
+    -webkit-mask: var(--bell) center / contain no-repeat;
+    mask: var(--bell) center / contain no-repeat;
+  }
+
+  .bell.off::before { background: var(--p-muted); opacity: 0.7; }
+  button.bell:hover::before { opacity: 1; }
+
+  /* By time: one film at one time at several cinemas, one row */
+  .pp-row.merged { border-left: 3px solid transparent; }
+
+  .pp-row .stripe {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -3px;
+    width: 3px;
+    background: linear-gradient(var(--c-mat) 0 50%, var(--c-pritomnost) 50% 100%);
+  }
+
+  .pp-row.merged .pp-sidecol { gap: 4px; }
+  .side-line { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 3px; }
+  .side-line .pp-where { margin-right: 3px; }
+
+  /* the progress bars catch up on load, as they do every 30 s in the popup */
+  @property --p { syntax: "<percentage>"; inherits: false; initial-value: 0%; }
+  @keyframes catch-up { from { --p: var(--from); } }
+  .pp-row.running { animation: catch-up 1.8s cubic-bezier(0.25, 0.8, 0.25, 1) 0.4s backwards; }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .pp-row.running { animation: none; }
+    .ticket .stub { transition: none; }
+    .ticket:hover .stub, .ticket:focus-visible .stub { transform: none; }
+  }
+
+  /* the popup in a narrow column: the days become a strip that scrolls sideways,
+     as in the extension's phone layout */
+  @container (max-width: 600px) {
+    .pp-body { grid-template-columns: minmax(0, 1fr); }
+    .pp-icon, .pp-name { display: none; }
+
+    .pp-side {
+      flex-direction: row;
+      gap: 4px;
+      overflow-x: auto;
+      padding: 6px 8px;
+      border-right: 0;
+      border-bottom: 1px solid var(--p-line);
+      scrollbar-width: none;
+    }
+
+    .pp .pp-side .pp-day, .pp .pp-tab { flex: none; width: auto; }
+    .pp-sep, .pp-side .tab { display: none; }
+    .pp-tab + .pp-tab { margin-top: 0; }
+    .pp .demo-list, .pp .pmap { height: 400px; }
+  }
+
+  @container (max-width: 430px) {
+    .pp-row { grid-template-columns: 44px minmax(0, 1fr); }
+    .pp-sidecol, .pp-row > .pp-tags { grid-column: 2; align-items: flex-start; text-align: left; }
+    .side-line, .pp-tags { justify-content: flex-start; }
+    .pp-seg span:not(.on) { display: none; }
+  }
+
+  /* ---------- the hero popup, working (the demo script at the end) ---------- */
+
+  .pp.live { position: relative; }
+
+  :where(.pp) button {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: inherit;
+    cursor: pointer;
+  }
+
+  input.pp-search { font: inherit; color: var(--p-fg); outline: none; }
+  input.pp-search::placeholder { color: var(--p-muted); opacity: 1; }
+  input.pp-search:focus { border-color: var(--p-muted); }
+  .pp-head { position: relative; }
+  .pp-seg button { padding: 4px 9px; font-size: 12px; white-space: nowrap; }
+
+  .pp-seg button:not(.on):hover,
+  .pp-chip:not(.on):hover,
+  .pp-side .pp-day:not(.on):hover,
+  .pp-tab:hover,
+  .pp-tab.on { background: var(--p-hover); }
+
+  .pp-tab.on { border-color: var(--p-muted); }
+  .pp-side .pp-day, .pp-tab { width: 100%; text-align: left; }
+
+  .demo-list {
+    position: relative;
+    height: 452px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+  }
+
+  .pp-listbar { padding: 6px 12px; border-bottom: 1px solid var(--p-line); color: var(--p-muted); font-size: 12px; }
+
+  .pp-dayhead {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    padding: 5px 12px;
+    border-bottom: 1px solid var(--p-line);
+    background: var(--p-chip);
+    font-size: 12px;
+    font-weight: 650;
+  }
+
+  .pp-empty { padding: 40px 16px; color: var(--p-muted); text-align: center; }
+  .pp-row.past, .pf-show.past { opacity: 0.45; }
+  .pf-show.unreachable { opacity: 0.55; }
+  button.pp-title { font-weight: 600; text-align: left; }
+  button.pp-title:hover { text-decoration: underline; }
+  button.pp-site:hover { border-color: var(--p-accent); background: var(--p-accent); color: var(--p-accent-fg); }
+  button.pp-site:hover .mine { color: inherit; }
+  button.pp-site:hover .want { background: currentColor; }
+  button.pp-buy:hover { background: var(--c); color: #fff; }
+  .pf + .pf { border-top: 1px solid var(--p-line); }
+
+  .pf-show.running {
+    background-image: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--c) 24%, transparent) var(--p),
+      transparent var(--p)
+    );
+  }
+
+  .pf-show .t small { display: block; color: var(--p-muted); font-size: 10px; font-weight: 400; white-space: nowrap; }
+  .pf-show .t small.hurry { color: var(--p-hurry); font-weight: 600; }
+  .pf-show .info .pp-tag { margin-left: 3px; }
+
+  /* Cinemas ▾ */
+  .pp-pop {
+    position: absolute;
+    top: calc(100% - 4px);
+    left: 12px;
+    z-index: 5;
+    width: 250px;
+    max-width: calc(100% - 24px);
+    padding: 8px;
+    border: 1px solid var(--p-line);
+    border-radius: 10px;
+    background: var(--p-bg);
+    box-shadow: 0 16px 40px -12px #0000008c;
+  }
+
+  .pp-pop-title { padding: 2px 6px 6px; color: var(--p-muted); font-size: 11.5px; font-weight: 650; }
+  .pp-pop-line { display: flex; align-items: center; gap: 6px; padding: 0 4px; border-radius: 6px; }
+  .pp-pop-line:hover { background: var(--p-hover); }
+  .pp-pop-line label { flex: 1; display: flex; align-items: center; gap: 7px; padding: 4px 0; cursor: pointer; }
+  .pp-pop-line input { margin: 0; accent-color: var(--c); }
+  .pp-pop-line .dot { margin-right: 0; }
+  .pp-pop-line .only { padding: 1px 6px; border-radius: 4px; color: var(--p-muted); font-size: 11.5px; }
+  .pp-pop-line .only:hover { background: var(--p-chip); color: var(--p-fg); }
+
+  /* what a link would open, said instead of opening it */
+  .pp-toast {
+    position: absolute;
+    left: 50%;
+    bottom: 14px;
+    z-index: 6;
+    width: max-content;
+    max-width: calc(100% - 24px);
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--p-accent);
+    color: var(--p-accent-fg);
+    font-size: 12px;
+    opacity: 0;
+    transform: translate(-50%, 6px);
+    transition: opacity 0.2s, transform 0.2s;
+    pointer-events: none;
+  }
+
+  .pp-toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .settled .pp-row.running { animation: none; }
+
+  /* Map view */
+  .pmap { display: flex; flex-direction: column; height: 452px; }
+  .pmap svg { flex: none; display: block; width: 100%; height: auto; max-height: 270px; }
+  .pmap { --m-ink: var(--p-fg); }
+
+  .pmap .credit { fill: var(--p-muted); font: 10px var(--ui); }
+
+  .pmap .pin { cursor: pointer; }
+  .pmap .pin:focus { outline: none; }
+  .pmap .pin .halo { fill: color-mix(in srgb, var(--c) 20%, transparent); }
+  .pmap .pin.sel .halo, .pmap .pin:hover .halo { fill: color-mix(in srgb, var(--c) 45%, transparent); }
+  .pmap .pin:focus-visible .halo { stroke: var(--p-fg); stroke-width: 2; }
+  .pmap .pin .dotc { fill: var(--c); stroke: var(--p-bg); stroke-width: 3; }
+
+  .pmap .pin text {
+    fill: var(--p-fg);
+    font: 600 15px var(--ui);
+    paint-order: stroke;
+    stroke: var(--p-bg);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+
+  .pmap-card { flex: 1; min-height: 0; overflow-y: auto; border-top: 1px solid var(--p-line); }
+
+  .pmap-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--p-line);
+  }
+
+  .pmap-head b { color: var(--c); font-size: 14px; }
+  .pmap-head .pp-chip { margin-left: auto; }
+
+  .pmap-head .pin-icon {
+    width: 9px;
+    height: 12px;
+    background: currentColor;
+    -webkit-mask: var(--pin) center / contain no-repeat;
+    mask: var(--pin) center / contain no-repeat;
+  }
+
+  /* ---------- sections ---------- */
+
+  .band { padding-block: 96px; border-top: 1px solid var(--line); }
+
+  @media (max-width: 720px) {
+    .band { padding-block: 64px; }
+  }
+
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 64px;
+    align-items: center;
+  }
+
+  .split.wide-left { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); }
+
+  @media (max-width: 960px) {
+    .split, .split.wide-left { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  }
+
+  .feats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 32px 36px;
+    margin-top: 64px;
+  }
+
+  .feats.two { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 40px; }
+  .feats.one { grid-template-columns: minmax(0, 1fr); gap: 26px; margin-top: 36px; }
+
+  @media (max-width: 960px) {
+    .feats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 620px) {
+    .feats, .feats.two { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .feat { min-width: 0; padding-top: 16px; border-top: 1px solid var(--line); }
+  .feat p { margin: 0; color: var(--muted); }
+
+  q { quotes: "“" "”"; }
+  q:lang(cs) { quotes: "„" "“"; }
+
+  /* ---------- By film card ---------- */
+
+  .pf {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    gap: 16px;
+    padding: 16px;
+  }
+
+  .pf-poster {
+    position: relative;
+    aspect-ratio: 2 / 3;
+    max-width: 100%;
+    overflow: hidden;
+    border-radius: 6px;
+    background:
+      radial-gradient(120% 40% at 30% 62%, #e6ebf5cc, transparent 70%),
+      linear-gradient(180deg, #1c2a4d 0%, #5b6f98 38%, #b9c3d8 56%, #36466d 57%, #16213d 100%);
+  }
+
+  .pf-poster span {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    color: #f6f2e6;
+    font: 850 15px/0.92 var(--display);
+    font-stretch: 62%;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+
+  .pf-title { font-size: 15px; font-weight: 650; }
+  .pf-title .pp-site { vertical-align: 1px; }
+  .pf-days { display: grid; gap: 8px; margin-top: 12px; }
+
+  .pf-day {
+    display: grid;
+    grid-template-columns: 56px minmax(0, 1fr);
+    gap: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--p-line);
+  }
+
+  .pf-date { padding-top: 4px; color: var(--p-muted); font-size: 12px; font-weight: 600; }
+  .pf-shows { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 6px; }
+
+  .pf-show {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    min-width: 0;
+    padding: 4px 6px 4px 7px;
+    border: 1px solid var(--p-line);
+    border-left: 3px solid var(--c);
+    border-radius: 6px;
+  }
+
+  .pf-show .t { font-size: 13px; font-weight: 650; font-variant-numeric: tabular-nums; }
+  .pf-show .info { flex: 1; min-width: 0; color: var(--p-muted); font-size: 11.5px; line-height: 1.3; }
+  .pf-show .info b { color: var(--c); font-weight: 650; }
+  .pf-show .info i { font-style: italic; }
+
+  @container (max-width: 430px) {
+    .pf { grid-template-columns: 64px minmax(0, 1fr); gap: 12px; padding: 12px; }
+    .pf-day { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* ---------- "Can I make it?" ---------- */
+
+  .stack { display: grid; gap: 16px; min-width: 0; }
+
+  .travel {
+    display: grid;
+    gap: 2px;
+    padding: 12px 14px;
+  }
+
+  .travel-head { margin-bottom: 4px; font-size: 12px; font-weight: 650; color: var(--p-muted); }
+
+  .travel-line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 3px 0;
+    font-size: 12.5px;
+  }
+
+  .travel-line .box {
+    width: 13px;
+    height: 13px;
+    border-radius: 3px;
+    background: var(--c, var(--p-accent));
+  }
+
+  .travel-line .box::after {
+    content: "";
+    display: block;
+    width: 4px;
+    height: 7px;
+    margin: 1px 0 0 4px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  .travel-line .name { flex: 1; }
+
+  .mins {
+    min-width: 56px;
+    padding: 1px 7px;
+    border: 1px solid var(--p-line);
+    border-radius: 5px;
+    background: var(--p-chip);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .travel-line.sum { margin-top: 6px; padding-top: 9px; border-top: 1px solid var(--p-line); }
+
+  /* ---------- Rememberfilm ---------- */
+
+  .pw-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--p-line);
+    font-size: 12px;
+    color: var(--p-muted);
+  }
+
+  .pw-head b { color: var(--p-fg); font-size: 13px; }
+  .pw-head .pp-chip { margin-left: auto; }
+  .pw-film { padding: 10px 12px 8px; border-bottom: 1px solid var(--p-line); }
+  .pw-title { font-size: 14px; font-weight: 650; }
+  .pw-title .bell { margin: 0 6px 0 0; }
+  .pw-new { margin-left: 6px; vertical-align: 1px; }
+
+  .new {
+    display: inline-flex;
+    align-items: center;
+    height: 16px;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: var(--p-watch);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+  }
+
+  .pp-row .when small { display: block; color: var(--p-muted); font-size: 10.5px; font-weight: 600; }
+
+  .rate {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+  }
+
+  .rate .text { flex: 1; min-width: 0; padding-left: 9px; border-left: 3px solid var(--c); }
+  .rate .text span { display: block; }
+  .rate .pp-site { margin: 0; padding: 1px 6px 2px; }
+  .rate .x { color: var(--p-muted); }
+
+  .mini-cap {
+    margin: 0;
+    color: var(--muted);
+    font: 0.76rem/1.4 var(--mono);
+  }
+
+  /* ---------- the film site page with the box ---------- */
+
+  .page-mock {
+    overflow: hidden;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    background: var(--surface);
+    box-shadow: var(--shadow);
+  }
+
+  .pm-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .bar-ph { height: 9px; border-radius: 999px; background: var(--line); }
+
+  .pm-body {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 18px;
+    padding: 18px 16px 20px;
+  }
+
+  .pm-poster {
+    aspect-ratio: 2 / 3;
+    max-width: 100%;
+    border-radius: 6px;
+    background: linear-gradient(180deg, var(--line), color-mix(in srgb, var(--line) 50%, var(--surface)));
+  }
+
+  .pm-text { display: grid; gap: 9px; align-content: start; min-width: 0; }
+  .pm-h { font: 800 1.5rem/1 var(--display); font-stretch: 70%; }
+
+  .kbox {
+    margin-top: 8px;
+    padding: 10px 12px 8px;
+    border: 1px solid var(--p-line);
+    border-radius: 8px;
+    background: var(--p-bg);
+    color: var(--p-fg);
+    font: 13px/1.35 var(--ui);
+  }
+
+  .kbox-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; margin-bottom: 6px; }
+  .kbox-head b { font-size: 14px; }
+  .kbox-head span { color: var(--p-muted); font-size: 11.5px; }
+
+  .kbox-row {
+    display: grid;
+    grid-template-columns: 3.4em 3em minmax(0, 1fr) auto;
+    gap: 8px;
+    align-items: center;
+    padding: 4px 0;
+  }
+
+  .kbox-row + .kbox-row.first { margin-top: 2px; padding-top: 6px; border-top: 1px solid var(--p-line); }
+  .kbox-row .d { color: var(--p-muted); font-size: 12px; white-space: nowrap; }
+  .kbox-row .t { font-weight: 650; font-variant-numeric: tabular-nums; }
+  .kbox-row .w { min-width: 0; font-size: 12px; color: var(--p-muted); }
+  .kbox-row .w b { color: var(--p-fg); font-weight: 600; }
+
+  .dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    margin-right: 5px;
+    border-radius: 50%;
+    background: var(--c);
+  }
+
+  .kbox-row .tk { color: var(--c); font-size: 12px; font-weight: 650; }
+
+  .kbox-open {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 5px;
+    border: 1px solid var(--p-line);
+    border-radius: 6px;
+    color: var(--p-muted);
+    font-size: 12px;
+    text-align: center;
+  }
+
+  @media (max-width: 520px) {
+    .pm-body { grid-template-columns: minmax(0, 1fr); }
+    .pm-poster { display: none; }
+    .kbox-row { grid-template-columns: 3em minmax(0, 1fr) auto; }
+    .kbox-row .d { grid-column: 1 / -1; }
+    .kbox-row .d:empty { display: none; }
+  }
+
+  .pills { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; margin-top: 22px; }
+
+  .pills .pp-site {
+    margin: 0;
+    padding: 4px 9px 5px;
+    border-color: var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    font: 650 0.95rem/1.2 var(--ui);
+  }
+
+  .pills .or { color: var(--muted); font: 0.8rem var(--mono); }
+
+  .assure {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    margin-top: 40px;
+    padding: 18px 20px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+
+  .assure p { margin: 0; }
+
+  .assure .lock {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin-top: 2px;
+    color: var(--gold-text);
+  }
+
+  /* ---------- the cinemas and the map ---------- */
+
+  .map-wrap { min-width: 0; }
+
+  .map { display: block; width: 100%; height: auto; }
+  .map { --m-ink: var(--fg); border-radius: 14px; box-shadow: 0 0 0 1px var(--line); }
+
+  /* the OpenStreetMap base, shared by this map and the popup demo's (which copies #prague-base) */
+  .osm path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  .osm .osm-green { fill: color-mix(in srgb, #3fae62 17%, transparent); }
+  .osm .osm-water { fill: color-mix(in srgb, #3d8fe0 36%, transparent); fill-rule: evenodd; }
+  .osm .osm-major { stroke: color-mix(in srgb, var(--m-ink) 20%, transparent); stroke-width: 2.4; }
+  .osm .osm-minor { stroke: color-mix(in srgb, var(--m-ink) 10%, transparent); stroke-width: 1.4; }
+  .osm .osm-rail { stroke: color-mix(in srgb, var(--m-ink) 16%, transparent); stroke-width: 1; stroke-dasharray: 3 2; }
+
+  .map-credit { margin: 8px 0 0; color: var(--muted); font: 12px var(--mono); }
+  .map-credit a { color: inherit; }
+
+  .map .river-name { fill: var(--muted); font: italic 500 14px var(--body); }
+  .map .pin circle { fill: var(--c); stroke: var(--bg); stroke-width: 3; }
+  .map .pin .halo { fill: color-mix(in srgb, var(--c) 22%, transparent); stroke: none; }
+
+  .map .pin text {
+    fill: var(--fg);
+    font: 600 15px var(--mono);
+    paint-order: stroke;
+    stroke: var(--bg);
+    stroke-width: 4px;
+    stroke-linejoin: round;
+  }
+
+  .map .scale line { stroke: var(--muted); stroke-width: 2; }
+  .map .scale text { fill: var(--muted); font: 12px var(--mono); }
+
+  .cinemas { display: grid; gap: 0; margin: 28px 0 0; padding: 0; list-style: none; }
+
+  .cinemas li {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr) auto;
+    gap: 12px;
+    align-items: baseline;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .cinemas li::before {
+    content: "";
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: var(--c);
+    transform: translateY(1px);
+  }
+
+  .cinemas a { font-weight: 650; text-decoration: none; }
+  .cinemas a:hover { text-decoration: underline; }
+  .cinemas .where { color: var(--muted); font: 0.84rem var(--mono); text-align: right; }
+
+  .group-label {
+    margin: 22px 0 0;
+    color: var(--muted);
+    font: 500 0.72rem/1 var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+
+  .group-label + .cinemas { margin-top: 6px; }
+
+  /* ---------- privacy ---------- */
+
+  .trio {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 36px;
+    margin-top: 48px;
+  }
+
+  @media (max-width: 820px) {
+    .trio { grid-template-columns: minmax(0, 1fr); gap: 26px; }
+  }
+
+  .trio .big {
+    display: block;
+    margin-bottom: 10px;
+    font: 850 2.1rem/1 var(--display);
+    font-stretch: 62%;
+    text-transform: uppercase;
+  }
+
+  .trio p { margin: 0; color: var(--muted); }
+  .text-link { color: var(--fg); font-weight: 600; text-underline-offset: 3px; }
+  .after-trio { margin: 40px 0 0; }
+
+  /* ---------- questions ---------- */
+
+  .faq { max-width: 820px; margin-top: 40px; border-top: 1px solid var(--line); }
+  .faq details { border-bottom: 1px solid var(--line); }
+
+  .faq summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 18px 0;
+    cursor: pointer;
+    list-style: none;
+    font-weight: 650;
+    font-size: 1.1rem;
+  }
+
+  .faq summary::-webkit-details-marker { display: none; }
+
+  .faq summary::after {
+    content: "+";
+    flex: none;
+    color: var(--gold-text);
+    font: 500 1.4rem/1 var(--mono);
+    transition: transform 0.2s ease;
+  }
+
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq details p { margin: 0 0 20px; max-width: 42em; color: var(--muted); }
+
+  /* ---------- closing band ---------- */
+
+  .cta-band {
+    border-top: 0;
+    background:
+      radial-gradient(60% 120% at 85% 0%, color-mix(in srgb, var(--gold) 16%, transparent), transparent 70%),
+      linear-gradient(135deg, var(--band-1), var(--band-2));
+    color: var(--band-fg);
+  }
+
+  .cta-band .wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 32px 48px;
+    align-items: center;
+  }
+
+  @media (max-width: 820px) {
+    .cta-band .wrap { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  .cta-band h2 { margin: 0; color: var(--band-fg); }
+  .cta-band p { margin: 14px 0 0; color: var(--band-muted); }
+  .cta-band :focus-visible { outline-color: var(--band-fg); }
+
+  .stamp {
+    display: inline-block;
+    padding: 14px 20px;
+    border: 2px dashed color-mix(in srgb, var(--gold) 70%, transparent);
+    border-radius: 8px;
+    color: var(--gold);
+    font: 600 0.82rem/1.3 var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transform: rotate(-2deg);
+  }
+
+  /* ---------- footer ---------- */
+
+  footer { padding-block: 40px 56px; color: var(--muted); font-size: 0.9rem; }
+
+  footer .wrap {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 16px 48px;
+    align-items: start;
+  }
+
+  @media (max-width: 720px) {
+    footer .wrap { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  footer .brand { font-size: 1.25rem; color: var(--fg); }
+  footer .brand svg { width: 26px; height: 26px; }
+  footer p { margin: 0 0 8px; max-width: 62em; }
+  footer a { color: var(--fg); }
+</style>
+</head>
+<body>
+
+<!-- the icon (icons/icon.svg, original artwork), used by the logo and the mockups -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="ky-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2d3c70"/>
+      <stop offset="1" stop-color="#141a31"/>
+    </linearGradient>
+    <linearGradient id="ky-ticket" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffc94a"/>
+      <stop offset="1" stop-color="#f59f00"/>
+    </linearGradient>
+    <symbol id="ky-icon" viewBox="0 0 128 128">
+      <rect x="4" y="4" width="120" height="120" rx="28" fill="url(#ky-bg)"/>
+      <g transform="rotate(-14 64 64)">
+        <path fill="url(#ky-ticket)" d="M30 38 H98 a8 8 0 0 1 8 8 v9 a9 9 0 0 0 0 18 v9 a8 8 0 0 1 -8 8 H30 a8 8 0 0 1 -8 -8 v-9 a9 9 0 0 0 0 -18 v-9 a8 8 0 0 1 8 -8 z"/>
+        <g fill="#141a31">
+          <rect x="84" y="45" width="4" height="6" rx="2"/>
+          <rect x="84" y="56" width="4" height="6" rx="2"/>
+          <rect x="84" y="67" width="4" height="6" rx="2"/>
+          <rect x="84" y="78" width="4" height="6" rx="2"/>
+        </g>
+        <path d="M45 51 L67 64 L45 77 Z" fill="#141a31" stroke="#141a31" stroke-width="5" stroke-linejoin="round"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="KYNO">
+      <svg aria-hidden="true"><use href="#ky-icon"/></svg>
+      KYNO
+    </a>
+    <nav class="nav" aria-label="Sections">
+      <a href="#features"><span lang="en">Features</span><span lang="cs">Funkce</span></a>
+      <a href="#cinemas"><span lang="en">Cinemas</span><span lang="cs">Kina</span></a>
+      <a href="#privacy"><span lang="en">Privacy</span><span lang="cs">Soukromí</span></a>
+      <a href="#faq"><span lang="en">Questions</span><span lang="cs">Otázky</span></a>
+    </nav>
+    <div class="lang" role="group" aria-label="Language / Jazyk">
+      <button type="button" id="lang-en" data-set="en" aria-pressed="true">EN</button>
+      <button type="button" id="lang-cs" data-set="cs" aria-pressed="false">CS</button>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ============ hero ============ -->
+  <section class="hero">
+    <div class="wrap">
+      <div class="hero-grid">
+        <div>
+          <p class="kicker"><span lang="en">Browser extension</span><span lang="cs">Rozšíření prohlížeče</span></p>
+          <h1>
+            <span lang="en">Nine cinemas.<br><span class="hl">One program.</span></span>
+            <span lang="cs">Devět kin.<br><span class="hl">Jeden program.</span></span>
+          </h1>
+          <p class="lede" lang="en">KYNO puts the programs of selected cinemas into one day-by-day list. Click the icon and see what’s on tonight, without opening multiple websites.</p>
+          <p class="lede" lang="cs">KYNO shrnuje programy vybraných kin do jednoho denního přehledu. Stačí kliknout na ikonu a hned uvidíte, co se dnes večer promítá, aniž byste museli otevírat několik webových stránek.</p>
+          <div class="cta-row">
+            <a class="ticket" href="#install" data-store>
+              <span class="main">
+                <span class="soon"><span lang="en">Get KYNO</span><span lang="cs">KYNO</span></span>
+                <span class="ready"><span lang="en">Add to Chrome</span><span lang="cs">Přidat do Chrome</span></span>
+              </span>
+              <span class="stub"><span lang="en">Free</span><span lang="cs">Zdarma</span></span>
+            </a>
+            <a class="more-link" href="#features"><span lang="en">See what it does</span><span lang="cs">Co dokáže</span></a>
+          </div>
+          <p class="note"><span lang="en">No account · Chrome, Brave, Edge · English and Czech</span><span lang="cs">Bez účtu · Chrome, Brave, Edge · česky i anglicky</span></p>
+        </div>
+
+        <figure class="shot" style="margin:0">
+            <div class="browser" aria-hidden="true">
+              <span class="dots"><i></i><i></i><i></i></span>
+              <span class="addr"></span>
+              <span class="other"></span>
+              <span class="ext"><svg><use href="#ky-icon"/></svg><span class="badge">3</span></span>
+            </div>
+            <!-- the static picture below is what shows without the script; the demo script replaces it -->
+            <div class="pp" id="demo" role="region" aria-label="Interactive demo of the KYNO popup">
+              <div class="pp-head">
+                <div class="pp-bar">
+                  <span class="pp-name">KYNO</span>
+                  <span class="pp-search"><span lang="en">Search film…</span><span lang="cs">Hledat film…</span></span>
+                  <span class="pp-seg">
+                    <span class="on"><span lang="en">By time</span><span lang="cs">Podle času</span></span>
+                    <span><span lang="en">By film</span><span lang="cs">Podle filmu</span></span>
+                    <span><span lang="en">Map</span><span lang="cs">Mapa</span></span>
+                  </span>
+                  <span class="pp-icon">↻</span>
+                  <span class="pp-icon">⚙</span>
+                </div>
+                <div class="pp-filters">
+                  <span class="pp-chip on"><span lang="en">All</span><span lang="cs">Vše</span></span>
+                  <span class="pp-chip"><span lang="en">Cinemas ▾</span><span lang="cs">Kina ▾</span></span>
+                  <span class="pp-chip"><span lang="en">Want to see</span><span lang="cs">Chci vidět</span> <span class="pill">3</span></span>
+                  <span class="pp-chip on"><span class="clock"></span><span lang="en">Travel time</span><span lang="cs">Doba cesty</span></span>
+                </div>
+              </div>
+              <div class="pp-body">
+                <div class="pp-side">
+                  <span class="pp-day on"><span><span lang="en">Today</span><span lang="cs">Dnes</span></span><span class="count">38</span></span>
+                  <span class="pp-day"><span><span lang="en">Tomorrow</span><span lang="cs">Zítra</span></span><span class="count">52</span></span>
+                  <span class="pp-day"><span data-day="2"><span lang="en">Thu 3.</span><span lang="cs">Čt 3.</span></span><span class="count">47</span></span>
+                  <span class="pp-day"><span data-day="3"><span lang="en">Fri 4.</span><span lang="cs">Pá 4.</span></span><span class="count">55</span></span>
+                  <span class="pp-day"><span data-day="4"><span lang="en">Sat 5.</span><span lang="cs">So 5.</span></span><span class="count">61</span></span>
+                  <span class="pp-day"><span data-day="5"><span lang="en">Sun 6.</span><span lang="cs">Ne 6.</span></span><span class="count">58</span></span>
+                  <span class="pp-day"><span data-day="6"><span lang="en">Mon 7.</span><span lang="cs">Po 7.</span></span><span class="count">40</span></span>
+                  <span class="pp-day"><span data-day="7"><span lang="en">Tue 8.</span><span lang="cs">Út 8.</span></span><span class="count">36</span></span>
+                  <span class="pp-sep"></span>
+                  <span class="pp-day"><span><span lang="en">All</span><span lang="cs">Vše</span></span><span class="range"><span lang="en">5 days</span><span lang="cs">5 dní</span></span></span>
+                  <span class="tab"></span>
+                  <span class="pp-tab"><span lang="en">Rememberfilm</span><span lang="cs">Pamatováček</span> <span class="pill red">3</span></span>
+                  <span class="pp-tab"><span class="star">★</span><span lang="en">To rate</span><span lang="cs">Ohodnotit</span> <span class="pill">1</span></span>
+                </div>
+                <div class="pp-list">
+                  <div class="pp-marker ended"><span lang="en">Ended ↑</span><span lang="cs">Skončené ↑</span></div>
+
+                  <div class="pp-row c-aero running" style="--p:86%;--from:74%">
+                    <span class="pp-time">17:45</span>
+                    <span class="pp-main"><span class="pp-title">Noční linka 97</span><span class="pp-site"><b>FD</b><span class="avg">78 %</span></span><span class="pp-meta">1 h 41 min</span></span>
+                    <span class="pp-sidecol"><span class="pp-where"><b>Aero</b><span class="hall"> · Velký sál</span></span><span class="pp-state"><span lang="en">14 min left</span><span lang="cs">zbývá 14 min</span></span></span>
+                  </div>
+
+                  <div class="pp-row c-pilotu running" style="--p:54%;--from:40%">
+                    <span class="pp-time">18:30</span>
+                    <span class="pp-main"><span class="pp-title">Ostrov Štvanice</span><span class="pp-site"><b>FD</b><span class="avg">71 %</span></span><span class="pp-meta">1 h 18 min</span></span>
+                    <span class="pp-sidecol"><span class="pp-where"><b>Pilotů</b><span class="hall"> · Sál B</span></span><span class="pp-state"><span lang="en">36 min left</span><span lang="cs">zbývá 36 min</span></span></span>
+                  </div>
+
+                  <div class="pp-marker now"><span lang="en">Now 19:12</span><span lang="cs">Teď 19:12</span></div>
+
+                  <div class="pp-row c-kavalirka unreachable">
+                    <span class="pp-time">19:20<small><span lang="en">too late</span><span lang="cs">nestihnete</span></small></span>
+                    <span class="pp-main"><span class="pp-title">Kosmonaut z Libně</span><span class="pp-site"><b>FD</b></span><span class="pp-meta">1 h 34 min</span></span>
+                    <span class="pp-sidecol"><span class="pp-where"><b>Kavalírka</b></span><span class="pp-tags"><span class="pp-buy">130 Kč</span></span></span>
+                  </div>
+
+                  <div class="pp-row c-lucerna">
+                    <span class="pp-time">19:30<small class="hurry"><span lang="en">leave 19:15</span><span lang="cs">vyrazit 19:15</span></small></span>
+                    <span class="pp-main"><span class="pp-title">Mlha nad Vltavou</span><span class="pp-site"><b>FD</b><span class="avg">84 %</span><span class="mine">★★★★</span></span><span class="pp-meta">1 h 52 min</span></span>
+                    <span class="pp-sidecol"><span class="pp-where"><b>Lucerna</b><span class="hall"> · Velký sál</span></span><span class="pp-tags"><span class="pp-tag eng">ENG</span><span class="pp-buy">180 Kč</span></span></span>
+                  </div>
+
+                  <div class="pp-row c-atlas">
+                    <span class="pp-time">19:45<small><span lang="en">leave 19:25</span><span lang="cs">vyrazit 19:25</span></small></span>
+                    <span class="pp-main"><span class="pp-title">Sedm nocí na Letné</span><span class="pp-site"><b>FD</b><span class="avg">80 %</span><span class="want"></span></span><span class="bell"></span><span class="pp-meta">2 h 05 min</span></span>
+                    <span class="pp-sidecol"><span class="pp-where"><b>Atlas</b><span class="hall"> · Velký sál</span></span><span class="pp-tags"><span class="pp-tag eng">ENG</span><span class="pp-buy">160 Kč</span></span></span>
+                  </div>
+
+                  <div class="pp-row c-aero">
+                    <span class="pp-time">20:30<small><span lang="en">leave 20:15</span><span lang="cs">vyrazit 20:15</span></small></span>
+                    <span class="pp-main"><span class="pp-title">Žižkovská věž</span><span class="pp-site"><b>FD</b><span class="avg">66 %</span></span><span class="pp-meta">1 h 29 min</span></span>
+                    <span class="pp-sidecol"><span class="pp-where"><b>Aero</b><span class="hall"> · Malý sál</span></span><span class="pp-tags"><span class="pp-buy">170 Kč</span></span></span>
+                  </div>
+
+                  <div class="pp-row merged">
+                    <span class="stripe"></span>
+                    <span class="pp-time">21:00</span>
+                    <span class="pp-main"><span class="pp-title">Papírové lodě</span><span class="pp-site"><b>FD</b><span class="avg">75 %</span></span><span class="pp-meta">1 h 47 min</span></span>
+                    <span class="pp-sidecol">
+                      <span class="side-line c-mat"><span class="pp-where"><b>MAT</b></span><span class="pp-tag">35mm</span><span class="pp-buy compact"></span></span>
+                      <span class="side-line c-pritomnost"><span class="pp-where"><b>Přítomnost</b><span class="hall"> · Sál 2</span></span><span class="pp-buy compact"></span></span>
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          <figcaption><span lang="en">Try it: pick a day, switch views, search, choose cinemas.</span><span lang="cs">Vyzkoušejte si to: vyberte den, přepněte zobrazení, hledejte, vyberte kina.</span></figcaption>
+        </figure>
+      </div>
+
+      <ul class="strip" aria-label="Cinemas">
+        <li class="c-aero"><a href="https://www.kinoaero.cz/" target="_blank" rel="noopener">Aero</a></li>
+        <li class="c-oko"><a href="https://www.biooko.net/" target="_blank" rel="noopener">Bio Oko</a></li>
+        <li class="c-lucerna"><a href="https://www.kinolucerna.cz/" target="_blank" rel="noopener">Lucerna</a></li>
+        <li class="c-svetozor"><a href="https://kinosvetozor.cz/" target="_blank" rel="noopener">Světozor</a></li>
+        <li class="c-pritomnost"><a href="https://www.kinopritomnost.cz/" target="_blank" rel="noopener">Přítomnost</a></li>
+        <li class="c-kavalirka"><a href="https://www.kinokavalirka.cz/" target="_blank" rel="noopener">Kavalírka</a></li>
+        <li class="c-atlas"><a href="https://kinoatlaspraha.cz/" target="_blank" rel="noopener">Atlas</a></li>
+        <li class="c-pilotu"><a href="https://kinopilotu.cz/" target="_blank" rel="noopener">Pilotů</a></li>
+        <li class="c-mat"><a href="https://www.mat.cz/kino/" target="_blank" rel="noopener">MAT</a></li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- ============ finding a film ============ -->
+  <section class="band" id="features">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <p class="kicker"><span lang="en">Find something to see</span><span lang="cs">Najděte, na co jít</span></p>
+          <h2><span lang="en">The whole week in one list</span><span lang="cs">Celý týden v jednom přehledu</span></h2>
+          <p class="intro" lang="en">Today and the next seven days, each with its number of screenings. Or pick All for the next three, five or eight days in one scrolling list.</p>
+          <p class="intro" lang="cs">Dnes a následujících sedm dní, přičemž u každého dne je uveden počet projekcí. Nebo si vyberte možnost „Vše“ pro následující tři, pět nebo osm dní v jednom seznamu.</p>
+        </div>
+
+        <div>
+          <p class="sr" lang="en">Example of the By film view: one card for the film Mlha nad Vltavou with its showtimes at Lucerna, Bio Oko and Pilotů over two days.</p>
+          <p class="sr" lang="cs">Ukázka zobrazení Podle filmu: jedna karta filmu Mlha nad Vltavou s jeho termíny v Lucerně, Bio Oku a Pilotech během dvou dnů.</p>
+          <div class="pp" aria-hidden="true">
+            <div class="pf">
+              <div class="pf-poster"><span>Mlha nad Vltavou</span></div>
+              <div style="min-width:0">
+                <div class="pf-title">Mlha nad Vltavou<span class="pp-site"><b>ČSFD</b><span class="avg">84 %</span><span class="mine">★★★★</span></span><span class="bell off"></span></div>
+                <span class="pp-meta">1 h 52 min</span>
+                <div class="pf-days">
+                  <div class="pf-day">
+                    <span class="pf-date"><span lang="en">Today</span><span lang="cs">Dnes</span></span>
+                    <div class="pf-shows">
+                      <span class="pf-show c-lucerna"><span class="t">19:30</span><span class="info"><b>Lucerna</b> Velký sál <span class="pp-tag eng">ENG</span></span><span class="pp-buy compact"></span></span>
+                      <span class="pf-show c-oko"><span class="t">20:15</span><span class="info"><b>Bio Oko</b> Velký sál</span><span class="pp-buy compact"></span></span>
+                    </div>
+                  </div>
+                  <div class="pf-day">
+                    <span class="pf-date" data-day="2"><span lang="en">Thu 3.</span><span lang="cs">Čt 3.</span></span>
+                    <div class="pf-shows">
+                      <span class="pf-show c-pilotu"><span class="t">17:30</span><span class="info"><b>Pilotů</b> Sál A · <i>Céčko</i></span><span class="pp-buy compact"></span></span>
+                      <span class="pf-show c-lucerna"><span class="t">20:45</span><span class="info"><b>Lucerna</b> Malý sál</span><span class="pp-buy compact"></span></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="feats">
+        <div class="feat">
+          <h3><span lang="en">By time or by film</span><span lang="cs">Podle času nebo podle filmu</span></h3>
+          <p lang="en">Every screening in start order, or one card per film with all its showtimes across cinemas and days.</p>
+          <p lang="cs">Všechna promítání v pořadí podle začátku, nebo jedna karta na jeden film se všemi časy promítání v jednotlivých kinech a ve všech dnech.</p>
+        </div>
+        <div class="feat">
+          <h3><span lang="en">Only your cinemas</span><span lang="cs">Jen vaše kina</span></h3>
+          <p lang="en">Untick the cinemas you never go to, or show just one. KYNO remembers your choice.</p>
+          <p lang="cs">Odškrtněte kina, kam nechodíte, nebo nechte jen jedno. KYNO si volbu zapamatuje.</p>
+        </div>
+        <div class="feat">
+          <h3><span lang="en">In English, too</span><span lang="cs">I anglicky</span></h3>
+          <p lang="en">Where the cinemas publish English titles, KYNO can show them, and the ENG tag marks English-friendly screenings. The extension itself speaks English and Czech.</p>
+          <p lang="cs">Pokud kina zveřejňují názvy filmů v angličtině, KYNO je dokáže zobrazit a značka ENG označuje promítání s anglickými titulky. Samotné rozšíření podporuje angličtinu a češtinu.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ tonight ============ -->
+  <section class="band" id="tonight">
+    <div class="wrap">
+      <div class="split">
+        <div class="stack">
+          <p class="sr" lang="en">Example: a running screening at Pilotů with 36 minutes left, the Now line, a screening at Lucerna that says leave 19:15, and a dimmed one at Kavalírka marked too late. Below, travel times per cinema.</p>
+          <p class="sr" lang="cs">Příklad: probíhající projekce v kině Pilotů, kde zbývá ještě 36 minut, řádek „Now“, projekce v kině Lucerna s časem odchodu 19:15 a ztmavená projekce v kině Kavalírka označená jako „příliš pozdě“. Níže jsou uvedeny doby dojezdu podle jednotlivých kin.</p>
+          <div class="pp" aria-hidden="true">
+            <div class="pp-row c-pilotu running" style="--p:54%;--from:40%">
+              <span class="pp-time">18:30</span>
+              <span class="pp-main"><span class="pp-title">Ostrov Štvanice</span><span class="pp-meta">1 h 18 min</span></span>
+              <span class="pp-sidecol"><span class="pp-where"><b>Pilotů</b><span class="hall"> · Sál B</span></span><span class="pp-state"><span lang="en">36 min left</span><span lang="cs">zbývá 36 min</span></span></span>
+            </div>
+            <div class="pp-marker now"><span lang="en">Now 19:12</span><span lang="cs">Teď 19:12</span></div>
+            <div class="pp-row c-kavalirka unreachable">
+              <span class="pp-time">19:20<small><span lang="en">too late</span><span lang="cs">nestihnete</span></small></span>
+              <span class="pp-main"><span class="pp-title">Kosmonaut z Libně</span><span class="pp-meta">1 h 34 min</span></span>
+              <span class="pp-sidecol"><span class="pp-where"><b>Kavalírka</b></span><span class="pp-tags"><span class="pp-buy">130 Kč</span></span></span>
+            </div>
+            <div class="pp-row c-lucerna" style="border-bottom:0">
+              <span class="pp-time">19:30<small class="hurry"><span lang="en">leave 19:15</span><span lang="cs">vyrazit 19:15</span></small></span>
+              <span class="pp-main"><span class="pp-title">Mlha nad Vltavou</span><span class="pp-meta">1 h 52 min</span></span>
+              <span class="pp-sidecol"><span class="pp-where"><b>Lucerna</b><span class="hall"> · Velký sál</span></span><span class="pp-tags"><span class="pp-tag eng">ENG</span><span class="pp-buy">180 Kč</span></span></span>
+            </div>
+          </div>
+          <div class="pp travel" aria-hidden="true">
+            <span class="travel-head"><span lang="en">Travel time</span><span lang="cs">Doba cesty</span></span>
+            <span class="travel-line c-lucerna"><span class="box"></span><span class="name">Lucerna</span><span class="mins">25 min</span></span>
+            <span class="travel-line c-atlas"><span class="box"></span><span class="name">Atlas</span><span class="mins">30 min</span></span>
+            <span class="travel-line c-kavalirka"><span class="box"></span><span class="name">Kavalírka</span><span class="mins">40 min</span></span>
+            <span class="travel-line sum"><span class="name"><span lang="en">May arrive late by</span><span lang="cs">Pozdní příchod až o</span></span><span class="mins">10 min</span></span>
+          </div>
+        </div>
+
+        <div>
+          <p class="kicker"><span lang="en">Tonight</span><span lang="cs">Dnes večer</span></p>
+          <h2><span lang="en">What’s on now, and can you still make it?</span><span lang="cs">Co právě běží a stihnete to ještě?</span></h2>
+          <div class="feats one">
+            <div class="feat">
+              <h3><span lang="en">Today at a glance</span><span lang="cs">Dnešek na první pohled</span></h3>
+              <p lang="en">Ended screenings, then the ones running now with a progress bar and the time left, a red Now line, and what’s next. The list opens right there.</p>
+              <p lang="cs">Ukončené projekce, poté ty, které právě probíhají, s ukazatelem průběhu a zbývajícím časem, červenou čarou „Právě teď“ a informacemi o tom, co bude následovat. Seznam se otevře přímo tam.</p>
+            </div>
+            <div class="feat">
+              <h3><span lang="en">Can I make it?</span><span lang="cs">Stihnu to?</span></h3>
+              <p lang="en">Tell KYNO how long it takes you to get to each cinema. It says when to leave, in orange when it’s close, and dims the screenings you can no longer reach. Nothing is hidden.</p>
+              <p lang="cs">Zadejte, jak dlouho vám trvá cesta do jednotlivých kin. Aplikace vám řekne, kdy máte vyrazit; oranžová barva označuje, kdy je čas vyrazit, a ztmaví promítání, na která už nestihnete dorazit. Nic není skryté.</p>
+            </div>
+            <div class="feat">
+              <h3><span lang="en">Tickets in one click</span><span lang="cs">Vstupenky na jedno kliknutí</span></h3>
+              <p lang="en">The ticket button opens the cinema’s own sale: Colosseum for the Aerofilms cinemas, GoOut for Atlas, Entradio for Pilotů and MAT, and Kavalírka’s own shop.</p>
+              <p lang="cs">Tlačítko vstupenek otevře vlastní prodejní stránku daného kina: Colosseum u kin Aerofilms, GoOut u Atlasu, Entradio u Pilotů a MATu a vlastní prodej Kavalírky.</p>
+            </div>
+            <div class="feat">
+              <h3><span lang="en">Always in Prague time</span><span lang="cs">Vždy v pražském čase</span></h3>
+              <p lang="en">While it’s open, KYNO moves the bars on every 30 seconds, turns to the next day at midnight and downloads whatever has gone stale. Times stay Prague’s, even on a laptop set to another time zone.</p>
+              <p lang="cs">Dokud je otevřené, KYNO každých 30 sekund posune ukazatele, o půlnoci přechází na následující den a stahuje vše, co již není aktuální. Čas zůstává nastaven na pražský, a to i na zařízení nastaveném na jiné časové pásmo.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Rememberfilm ============ -->
+  <section class="band" id="remember">
+    <div class="wrap">
+      <div class="split">
+        <div>
+          <p class="kicker"><span lang="en">Never miss it</span><span lang="cs">Ať vám nic neuteče</span></p>
+          <h2><span lang="en">Watch for a film. KYNO tells you when it plays.</span><span lang="cs">Hlídejte film. KYNO dá vědět, kdy se promítá.</span></h2>
+          <p class="intro" lang="en">Want to see something, but not tonight? Tell KYNO when you could go.</p>
+          <p class="intro" lang="cs">Chcete vidět film, ale dnes to nevyjde? Řekněte KYNO, kdy byste mohli jít.</p>
+          <div class="feats one">
+            <div class="feat">
+              <h3><span lang="en">Rememberfilm</span><span lang="cs">Pamatováček</span></h3>
+              <p lang="en">Ring the bell next to a film and choose the cinemas, the start times and the days you’d go: Aero, Bio Oko or Atlas, 17:00 to 22:00, Friday to Sunday. Every screening that fits shows up, new ones are marked, and their number sits on the toolbar icon.</p>
+              <p lang="cs">Klikněte na zvoneček u filmu a vyberte kina, časy začátku a dny, kdy byste šli: Aero, Bio Oko nebo Atlas, 17:00 až 22:00, pátek až neděle. Zobrazí se všechna promítání, která odpovídají vašim kritériím, nová promítání jsou označena a jejich počet se zobrazí na ikoně na panelu nástrojů.</p>
+            </div>
+            <div class="feat">
+              <h3><span lang="en">Rate what you saw</span><span lang="cs">Ohodnoťte, co jste viděli</span></h3>
+              <p lang="en">Clicked a ticket button? Once the film has ended, KYNO asks if you saw it, with a link to rate it on ČSFD or Letterboxd.</p>
+              <p lang="cs">Klikli jste na vstupenky? Po skončení filmu se KYNO zeptá, jestli jste ho viděli, a nabídne odkaz na hodnocení na ČSFD nebo Letterboxd.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <p class="sr" lang="en">Example of the Rememberfilm tab: the film Sedm nocí na Letné, watched at Aero, Bio Oko and Atlas from 17:00 to 22:00 on Fridays, Saturdays and Sundays. Three screenings match, two of them new. The toolbar icon shows 3.</p>
+          <p class="sr" lang="cs">Ukázka Pamatováčku: film Sedm nocí na Letné hlídaný v kinech Aero, Bio Oko a Atlas od 17:00 do 22:00 v pátek, sobotu a neděli. Vyhovují tři projekce, z toho dvě nové. Ikona v liště ukazuje 3.</p>
+          <div class="browser" aria-hidden="true">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <span class="addr"></span>
+            <span class="other"></span>
+            <span class="ext"><svg><use href="#ky-icon"/></svg><span class="badge">3</span></span>
+          </div>
+          <div class="pp" aria-hidden="true">
+            <div class="pw-head"><b><span lang="en">Rememberfilm</span><span lang="cs">Pamatováček</span></b><span lang="en">1 film watched</span><span lang="cs">1 hlídaný film</span><span class="pp-chip"><span lang="en">+ Add film</span><span lang="cs">+ Přidat film</span></span></div>
+            <div class="pw-film">
+              <div class="pw-title"><span class="bell"></span>Sedm nocí na Letné<span class="new pw-new"><span lang="en">2 new</span><span lang="cs">2 nové</span></span></div>
+              <span class="pp-meta"><span lang="en">Aero, Bio Oko, Atlas · 17:00–22:00 · Fri, Sat, Sun</span><span lang="cs">Aero, Bio Oko, Atlas · 17:00–22:00 · pá, so, ne</span></span>
+            </div>
+            <div class="pp-row c-atlas">
+              <span class="pp-time when"><small data-weekday="5"><span lang="en">Fri 4.</span><span lang="cs">Pá 4.</span></small>19:45</span>
+              <span class="pp-main"><span class="pp-where"><b>Atlas</b><span class="hall"> · Velký sál</span></span></span>
+              <span class="pp-tags"><span class="new"><span lang="en">New</span><span lang="cs">Nové</span></span><span class="pp-tag eng">ENG</span><span class="pp-buy">160 Kč</span></span>
+            </div>
+            <div class="pp-row c-oko">
+              <span class="pp-time when"><small data-weekday="6"><span lang="en">Sat 5.</span><span lang="cs">So 5.</span></small>20:00</span>
+              <span class="pp-main"><span class="pp-where"><b>Bio Oko</b><span class="hall"> · Velký sál</span></span></span>
+              <span class="pp-tags"><span class="new"><span lang="en">New</span><span lang="cs">Nové</span></span><span class="pp-buy">170 Kč</span></span>
+            </div>
+            <div class="pp-row c-aero" style="border-bottom:0">
+              <span class="pp-time when"><small data-weekday="7"><span lang="en">Sun 6.</span><span lang="cs">Ne 6.</span></small>17:30</span>
+              <span class="pp-main"><span class="pp-where"><b>Aero</b><span class="hall"> · Velký sál</span></span></span>
+              <span class="pp-tags"><span class="pp-buy">170 Kč</span></span>
+            </div>
+          </div>
+          <div class="pp rate c-aero" aria-hidden="true">
+            <span class="text">
+              <span><span lang="en">Seen <b>Noční linka 97</b>?</span><span lang="cs">Viděli jste <b>Noční linka 97</b>?</span></span>
+              <span class="pp-meta">Aero · 17:45</span>
+            </span>
+            <span class="pp-site"><span lang="en">Rate on ČSFD</span><span lang="cs">Ohodnotit na ČSFD</span></span>
+            <span class="x">✕</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ film sites ============ -->
+  <section class="band" id="ratings">
+    <div class="wrap">
+      <p class="kicker"><span lang="en">Optional · off until you switch it on</span><span lang="cs">Volitelné · jen když to zapnete</span></p>
+      <h2><span lang="en">Your ČSFD or Letterboxd ratings, right in the extension</span><span lang="cs">Vaše hodnocení z ČSFD nebo Letterboxd přímo v rozšíření</span></h2>
+      <p class="intro" lang="en">Pick one film site. When you open a film there while logged in, KYNO remembers your rating and whether the film is on your watchlist.</p>
+      <p class="intro" lang="cs">Vyberte si jeden filmový web. Když si na něm po přihlášení otevřete nějaký film, KYNO si zapamatuje vaše hodnocení a také to, zda je daný film na vašem seznamu filmů ke zhlédnutí.</p>
+      <div class="pills" aria-hidden="true">
+        <span class="pp-site"><b>ČSFD</b><span class="avg">84 %</span><span class="mine">★★★★</span></span>
+        <span class="or"><span lang="en">or</span><span lang="cs">nebo</span></span>
+        <span class="pp-site"><b>Letterboxd</b><span class="avg"><span lang="en">4.2</span><span lang="cs">4,2</span></span><span class="mine">★★★½</span></span>
+      </div>
+
+      <div class="split wide-left" style="margin-top:56px">
+        <div>
+          <p class="sr" lang="en">Example: a film’s page on a film site with the KYNO box Screening in Prague, listing three upcoming screenings at Lucerna, Bio Oko and Pilotů with ticket links, and a button for all screenings in the extension.</p>
+          <p class="sr" lang="cs">Ukázka: stránka filmu na filmovém portálu s rámečkem KYNO „Promítá se v Praze“, na které jsou uvedeny tři nadcházející projekce v kinech Lucerna, Bio Oko a Pilotů s odkazy na vstupenky a tlačítkem pro zobrazení všech projekcí v daném období.</p>
+          <div class="page-mock" aria-hidden="true">
+            <div class="pm-top"><span class="bar-ph" style="width:70px"></span><span class="bar-ph" style="width:38%"></span><span class="bar-ph" style="width:44px;margin-left:auto"></span></div>
+            <div class="pm-body">
+              <div class="pm-poster"></div>
+              <div class="pm-text">
+                <span class="pm-h">Mlha nad Vltavou</span>
+                <span class="bar-ph" style="width:55%"></span>
+                <span class="bar-ph" style="width:85%"></span>
+                <span class="bar-ph" style="width:70%"></span>
+                <div class="kbox">
+                  <div class="kbox-head"><b><span lang="en">Screening in Prague</span><span lang="cs">Promítá se v Praze</span></b><span><span lang="en">from the KYNO extension</span><span lang="cs">z rozšíření KYNO</span></span></div>
+                  <div class="kbox-row first c-lucerna">
+                    <span class="d"><span lang="en">Today</span><span lang="cs">Dnes</span></span><span class="t">19:30</span>
+                    <span class="w"><span class="dot"></span><b>Lucerna</b> · Velký sál · ENG</span>
+                    <span class="tk"><span lang="en">Tickets</span><span lang="cs">Vstupenky</span></span>
+                  </div>
+                  <div class="kbox-row c-oko">
+                    <span class="d"></span><span class="t">20:15</span>
+                    <span class="w"><span class="dot"></span><b>Bio Oko</b> · Velký sál</span>
+                    <span class="tk"><span lang="en">Tickets</span><span lang="cs">Vstupenky</span></span>
+                  </div>
+                  <div class="kbox-row first c-pilotu">
+                    <span class="d" data-day="2"><span lang="en">Thu 3.</span><span lang="cs">Čt 3.</span></span><span class="t">17:30</span>
+                    <span class="w"><span class="dot"></span><b>Pilotů</b> · Sál A · Céčko</span>
+                    <span class="tk"><span lang="en">Tickets</span><span lang="cs">Vstupenky</span></span>
+                  </div>
+                  <span class="kbox-open"><span lang="en">+ 2 more in the extension</span><span lang="cs">+ 2 další v rozšíření</span></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <p class="mini-cap" style="margin-top:12px"><span lang="en">A film page on ČSFD or Letterboxd, simplified</span><span lang="cs">Stránka filmu na ČSFD nebo Letterboxd, zjednodušeně</span></p>
+        </div>
+
+        <div class="feats one" style="margin-top:0">
+          <div class="feat">
+            <h3><span lang="en">Your stars next to the title</span><span lang="cs">Vaše hodnocení u názvu</span></h3>
+            <p lang="en">Every screening shows the site’s average and your own rating, and the film’s button opens its page there.</p>
+            <p lang="cs">U každého promítání se zobrazuje průměrné hodnocení webu i vaše vlastní hodnocení a kliknutím na tlačítko u filmu se otevře jeho stránka na daném webu.</p>
+          </div>
+          <div class="feat">
+            <h3><span lang="en">Want to see</span><span lang="cs">Chci vidět</span></h3>
+            <p lang="en">One chip shows only the films from your list. The toolbar icon counts how many of them play this week.</p>
+            <p lang="cs">Jedno tlačítko ukáže jen filmy z vašeho seznamu. Ikona na panelu nástrojů ukazuje, kolik z nich se tento týden promítá.</p>
+          </div>
+          <div class="feat">
+            <h3><span lang="en">Hide what you’ve rated</span><span lang="cs">Skrýt ohodnocené</span></h3>
+            <p lang="en">Seen it already? Leave out every film you’ve rated. A search still finds them.</p>
+            <p lang="cs">Už jste to viděli? Vynechte všechny filmy, které máte ohodnocené. Při vyhledávání se i tak zobrazí.</p>
+          </div>
+          <div class="feat">
+            <h3><span lang="en">Screening in Prague</span><span lang="cs">Promítá se v Praze</span></h3>
+            <p lang="en">On a film’s page on ČSFD or Letterboxd, a small box lists its next screenings in your cinemas, with ticket links.</p>
+            <p lang="cs">Na stránce filmu na ČSFD nebo Letterboxd se v malém rámečku zobrazuje seznam jeho nadcházejících projekcí ve vašich kinech spolu s odkazy na prodej vstupenek.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="assure">
+        <svg class="lock" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a5 5 0 0 1 5 5v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h1V7a5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3v3h6V7a3 3 0 0 0-3-3z"/></svg>
+        <p lang="en">Only the pages you open yourself are read. KYNO never downloads anything from ČSFD or Letterboxd and never sees your password. Switch it off, and everything it read is deleted.</p>
+        <p lang="cs">Čtou se jen stránky, které sami otevřete. KYNO z ČSFD ani z Letterboxd nic nestahuje a vaše heslo nikdy neuvidí. Vypněte jej a vše, co načítal, se vymaže.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ the cinemas ============ -->
+  <section class="band" id="cinemas">
+    <div class="wrap">
+      <div class="split wide-left">
+        <div class="map-wrap">
+          <!-- positions from cinemas.js; the streets, parks, railways and the Vltava from OpenStreetMap
+               (© OpenStreetMap contributors, ODbL), drawn in the same projection: 1 km = 64.65 units -->
+          <svg class="map" viewBox="0 0 600 290" aria-hidden="true">
+            <g class="osm" id="prague-base">
+              <path class="osm-green" d="M-23.2 6.7L-18.6 5.2L-6.1 4.2L-5.5 6.5L-7.9 9.5L-12.6 10.3L-16.7 9.5L-18.6 10.4L-14 13.2L-5.2 10.8L0.2 7.2L-2.3 7.1L-2.1 4.5L-5.1 4.1L-8.2 2.1L-12.2 2.6L-13.5 1.2L-17.6 3.8L-22.6 1.9L-24.3 -2.4L-27.2 -5.3L-32.5 -8L-47.3 -8L-44.8 -7L-45.1 -6L-50.4 -6.7L-50.1 -7.7L-53.6 -6.3L-55.9 -8L-66 -8L-66 25.6L-48.4 28.9L-42.7 32.1L-43 29.5L-41.1 31.2L-37.6 28.1L-35.7 27.8L-36.5 29.2L-32.9 31.9L-32 31.2L-34.6 28.8L-33.8 25.9L-31.7 26.1L-29.1 29.2L-27.1 27.3L-28 25.6L-27.1 25.1L-25.4 26.9L-20.2 23.9L-19.3 25.1L-14.3 21.7L-15 20.6L-14.1 19.9L-6 18.4L-25.7 32.1L-23 36.2L-17.7 31.6L-14.9 32.3L-7.7 31.5L-1.5 27.4L-0.6 25.2L-2.7 22.9L-2.3 18.6L6.5 12.2L6.5 7.9L3.9 6L2 6.1L-3.7 10.3L-17.2 15.1L-19.8 13.8L-22.9 9.4L-25 9.8L-26.2 7.2L-29.9 4.1L-28.2 2ZM-22.4 18.9L-30.6 23.6L-30.8 22.7L-23.9 17.7L-24.3 17L-35.5 17.4L-33.5 14.5L-25 13.5L-22.4 14.7L-22.7 16.8L-19.7 21.5ZM0.9 2.1L0.8 3.6L3.5 4L3.5 0.4L6 0.4L6.1 4L9.5 3.9L9.7 0.1L19.4 0.2L21.7 -1.6L22 -3L19.6 -4L16.5 -2.6L11.7 -3.1L4.6 -5.7L1.6 -3.9L0.2 -5.6L-0.9 -5.4L-1.9 -2.2L-6.8 -0.5L-4.7 3.1L-1.9 1.8ZM20.2 11.4L11.1 14.7L6.7 13.1L-0.2 17.3L-1.8 19.7L-1.7 23.4L0.5 24.3L11.4 20.9L19.2 20.3L29.9 25.7L34.2 34.6L36.6 33.3L33.8 29.9L32.4 23.2L36.6 16.7L42.2 17.2L45.2 20.8L46 20.4L44.4 17L45.7 16.3L45.6 14.3L47 16.4L47.6 15.4L49.8 16.3L52.7 15.7L53.9 12.5L60.5 9.9L59.3 7.8L70.2 4.5L62.6 4.2L56.4 5.6L55.8 4L58.4 3L59 1.4L57 -3L58.9 -4.4L58.6 -6.4L63.6 -7.9L65.6 -7.4L66.4 -5.8L76.2 -8L39.7 -8L28.6 -1.4L23.8 3.6ZM-1.4 28.1L-9.9 32.4L-11.8 36.9L-14 35.5L-15.3 35.9L-19.1 43.1L-24.4 48.6L-23.6 55.6L-21.3 58.1L-21.8 66.2L-19.9 66.1L-20.1 63.6L-18.3 62.3L-17.5 59.6L-7.6 58.9L-7.5 51.1L-5.1 45.1L0.3 44.3L1.9 45.2L4.4 38L2.7 38.1L1.8 40.1L0.6 37.8L0.8 35.5L3.8 32L17.4 25.4L17.5 27.7L20.1 29.5L20.8 26.9L19.8 26.4L19 21.9L16.5 21L0.6 25.1ZM-40.6 90.6L-36 100.4L-34.3 100.4L-33.8 98.8L-36.6 93.5L-35.6 92.9L-36.5 90.9L-40.6 89.2L-45.6 88.9L-49.5 90.4L-52.4 93L-53.4 92.1L-49.3 86.1L-45.6 83.1L-41.4 82L-41.3 80.8L-49.1 84.6L-53.9 90.7L-56.3 102.3L-61.8 108.7L-66 111L-66 116.9L-55.7 112.3L-54.7 108.5L-51.3 104.7L-50.1 100.1L-51.1 98.9L-47.4 92.9L-43.8 92.4L-42.9 90.9ZM3.1 101.5L2.9 102.7L1.5 103.2L-2.6 102.4L-2.4 101.7L-12 101.1L-3.4 103.5L8.7 104.4L17.3 102.1L52.7 100L52.9 98.9L37.8 98.4L37.1 95.1L12.2 99.6L10.4 100.3L12.3 100.7L11.6 101.6L7.1 102.6ZM-16.8 141L-20.4 152.2L-14 149.8L0.3 154L3.9 153.3L4.2 150.5L7.5 150L7.2 148.4L8.1 149.9L11.5 149.3L11 146.4L22.2 145.1L25.3 142.9L24.9 135.3L-4.7 132.6L-5.8 133.3L-6 137.2L-9.2 142.1ZM-62.7 183.7L-57.7 177.3L-57.4 167.6L-66 162.6L-66 177.7L-60.1 179.6L-66 179L-66 185.8ZM-42.5 198L-38.4 200.5L-42.2 200.5L-45.1 197.8L-46.4 198.6L-43 193.9L-43.4 193.1L-48.1 195L-46.5 199L-41.7 202L-18.7 199.3L-13.5 201.1L-13.8 201.2L-3.3 207.6L-2.4 208L7.5 208.9L8.4 204.3L12.3 203.9L16.9 205.1L18.5 202.2L20.6 202.7L31.4 199.5L32.6 198.1L46.7 196.5L45.9 198.4L55.6 196.4L56.5 195.4L85.3 193.1L85.5 186.9L-5.7 190.6L-26.6 186.2L-37.1 190.3L-35 192.7L-41.8 194.6ZM-12.6 201.8L0.4 198.5L1.3 202.3L-2.6 203.7L-4 207.1ZM-49.6 202.7L-47.2 200.6L-48.8 203.3L-53.5 203L-60.4 209.3L-66 211.4L-66 221.3L-59.4 218.5L-58.8 220.1L-50.4 217.5L-38.4 215.6L-43.7 214.8L-43.5 212.8L-37.4 212.9L-40.6 211.5L-46.8 214L-50.9 214.9L-51.2 214.2L-50.5 212L-47.1 212.3L-42.3 210.3L-35.6 209.7L-34.7 206.9L-30.4 206.9L-33.2 204.8L-36 205L-36 204L-42.1 203.2L-47.8 200L-49 198.1L-50.7 200.8L-53.7 202.1ZM-17.8 218.6L-12.5 217.2L-11.3 218.6L-8.5 217.1L-7.5 218.1L-4.8 217.1L-1.6 218.1L2.2 217.1L3 218.2L11.5 216.8L12.5 223L33.3 216.7L33.6 215.7L46.6 212.9L46.6 209.1L37.1 207L14.5 209.8L0.9 209.3L-4.2 208L-15 210.9L-14.6 211.6L-7.1 209.3L-6 210.1L-6.7 213.5L-8.1 213.8L-10.5 211.5L-11.5 211.9L-11.6 213.5L-14.6 212.7L-17.9 213.8L-18.2 212.2L-20.6 214.4L-25.2 214.1L-27.7 216.5L-30.6 217L-30 218L-22.8 217.2L-23.2 219.4L-24.7 220.5L-26.6 219.7L-30.6 220.3L-25.6 222.7L-19.8 221L-18.8 217.2ZM15 212.5L35.3 211.4L42.4 213.4L34.7 215.1L28.2 215.1L-4.1 214.5L-6.4 213.1L-5.8 210.6L-3.7 212.1ZM-16.2 251.6L-21.4 254.4L-27.3 263.9L-23.5 266.2L-20.8 262.7L-17.2 262.9L-13.8 261.5L4.7 259.3L4.8 258.6L-3.5 258.5L-1.6 258.1L-1.4 255.7L2.1 255L3.6 253.2L3.3 251.1L6.9 251.5L7.2 250.5L6.2 250.7L5.7 247.6L0.9 248.8L-0.7 238.4L-2 238.5L-2.3 236.7L-10.5 238.9L-7.4 250.3ZM-66 273.9L-23.9 271.8L-23.2 271L-37.5 271.2L-37.6 269L-32.1 268.9L-23.9 270.5L-23.3 269.7L-32.6 267.2L-38.9 267.5L-38.2 265.9L-40.6 267.2L-47.1 268L-55.3 263.8L-66 263L-64.7 263.6L-64.1 266.6L-66 268.3L-66 270.7L-63 269.5L-59.6 265.1L-54.4 265.9L-47.7 269.1L-44.4 268.9L-44.3 270.9L-46 271.7L-66 272.8ZM-33.3 277.8L-42.3 290.3L-41.5 294.9L-44.9 296.7L-44.6 291L-42.4 283.9L-43.9 276.3L-45.2 277.1L-43.6 284.7L-44.3 285.9L-47.1 285.9L-48.1 282.1L-59.2 283.7L-59.9 281.2L-64.5 290.3L-57.1 288L-55 286L-49.2 286.6L-47 290.3L-47.3 298L-33.1 298L-35.7 294L-35.5 291.5L-31.6 289L-33.1 282.4L-28.4 280.3L-23.8 280L-17.8 289L-11.8 285.2L-8 272.6L-13.7 273L-10.9 276.1L-12.6 280.4L-12.5 284.2L-15.9 285L-18.1 284.1L-23.9 275.1ZM12.1 298L10.9 294.6L7.7 294.9L7.5 296.1L4.7 296.9L5.4 294.9L3.9 291.4L6.3 288.6L7 285.3L5.3 281.4L3.6 282L4.7 285.5L1.1 287.8L-0.1 284.7L-5.3 283L-3.6 282.6L-3.5 280.7L5.3 280.8L4.9 279.5L14.4 278.7L15 280.6L14.9 275.6L21 270.9L27.6 268.3L30.6 268.5L32.9 270.1L31.6 265.3L25 264.7L8.1 273.5L5.1 268.4L-7.5 272.2L-8.5 275.2L-1.6 274.3L2.3 275.2L-7 276.2L-8.7 275.5L-10.8 284.7L-8.7 287.2L-9.5 290.3L-11.5 292.7L-20.3 298ZM118.7 -5.9L117.9 -2.8L116.5 -2.7L117 -7.2L114.4 -6.7L116.5 6.2L127.8 3.8L125.4 -2.3L129.7 -2.8L130.3 -6.5L133.2 -8L128 -8L123 -4.2L121.3 -3.9L121.2 -5.2ZM15.5 158.3L7.4 162.6L8.3 166.4L36.2 151.4L33 145.1L25.7 148.6L24.6 146.5L25.1 143.7L21.3 146.1L14.7 147.6L13.9 149.6L15.8 155.4ZM94.8 194.1L93.1 201.6L98.8 201.8L99.5 204.3L89.4 217.5L90.7 218.5L93.5 212.3L96.8 208.2L107.5 201.7L114.1 201L127.6 202.2L128.8 202L128.5 200L130 199.9L130.2 201.9L136.5 199.8L147 199.8L135.4 196.2L114.3 192.2L114.6 195.9L105.7 197.2L100.6 196.2L101.1 193.6ZM81.3 206.7L92.2 201.5L85.6 198.8L81.1 198.8L62 206.1L63.2 207L77.9 208L78.2 207ZM45.9 223.6L34.3 232.8L32.1 231.3L28.9 231.7L29.4 235.3L27.4 237.3L28 238.8L25.8 244.8L36.5 248.6L29.6 255.9L29.6 258.2L30.7 259.1L41.5 260L42.1 257.8L43 257.8L43 255.2L49.2 255.6L53.5 253.9L59.7 246.7L60.3 243.3L63.6 241.5L66.7 237.6L59.7 242.7L58.5 241L65.7 235.5L65.7 233L67.1 232.1L62.4 231.2L61.8 230.2L59.6 231.6L59.1 228L58.1 228.1L58.5 231.8L51.5 232.7L50.9 231.7L44.5 231.2ZM111.7 252L111.3 248.8L112.2 247.6L111.2 245.8L110.5 246.2L111.1 245.6L107.3 239.3L102.9 240.5L102.8 241.4L101.7 240.8L89.9 244.2L95.7 249.6L96.8 252.1L98.9 251.7L99.2 253.2L103.8 254.3L109.7 252.9L111.6 253.5L113.4 252.2ZM122.7 277.1L123.4 274.5L128.6 273.5L129.6 275.3L128.1 280.8L135.3 284.2L141.5 291.7L144.5 291.9L143.2 288.9L147.7 287.6L146 281.7L147.6 276L142.6 276.1L143 279L141.1 280.9L134.6 271.9L136.8 267.3L136.9 264.3L116.4 267.9L109 265.5L103.8 266.8L102.9 270L104.2 276.6L105.7 277.6L106.2 279.9L107.2 279L109.7 281.3L108.5 282.4L111.9 287L113.2 292.5L117.9 287.3L122.4 286.6L125.2 287.9L123.1 283.4L126.4 281.5L125.6 280.7L121.9 279.2L116.3 281.4L113.5 281.2L120.7 277.9L119 276.4ZM81.8 277.5L79.5 277.3L79 270.6L76 269.9L74.8 270.6L75.5 275.3L74 278.1L74.6 279.1L72.7 279.3L69.6 283.4L68.3 283.1L67 284.5L57.8 287.7L55.6 286L54.3 282.3L53.2 283.7L57.4 288.5L59.4 289L59.8 292.5L61.4 291.1L64.7 291.6L66.7 289.4L69.8 288.6L69.8 287.2L73.6 284.5L74.4 280.9L78.2 280.5L78.9 278.7ZM151.2 96.5L141.6 109.5L144.8 118.6L144.4 123.3L151.2 124.3L152.2 121.5L149.4 120.3L147.4 114.6L152.1 111L155.2 111.3L157.3 97.8L159.3 95.1L157.6 94.9L157 92ZM189.6 101.8L189.3 100L193.7 99.1L193.3 91.7L182.4 94L182.6 95.3L180.6 97.8L177.4 98.8L173.8 99.4L173.2 95.8L172.7 96.8L174.1 106.1L176.2 109.2L195.8 110L195.7 109.1L201.2 108L201.2 107.1L201.8 107.9L200.9 103.3L194.4 103.5ZM164.6 150.5L162.9 147.5L157 147.4L154 151.4L162.5 157.9L176.8 164.5L181.2 165.2L189 165.7L190.8 165.1L194.2 169.9L195 172.8L216.9 168.5L223.1 168.2L223.2 165.9L222.6 160.9L220 161L219.3 155.9L221.2 155.4L219.8 146.4L221.8 146L221 145.8L220.4 142.7L218.1 143.1L217.2 146.2L208.8 146.4L204 147.9L202.8 140.3L195 140.7L191.1 141.6L189.7 142.8L189.8 144.4L194.1 144.6L195.8 145.2L195.9 146.3L188.8 147.2L187.3 148.7L185.2 147.9L185.2 143.4L182.9 143.9L176.1 147.3L177.4 149.6L176.6 149.9L177.2 151.2L176.5 155.9L178.5 157.3L176 156.2L176.6 151.1L175.9 148.9L174.5 149L173.7 147.6L177.9 145.4L174.6 134.5L186.4 131.8L185.2 128.5L169.6 131.9L165.6 135.2L162.1 136L164.2 141.4L166.6 144.1L167.3 149.8ZM191.4 173L191.7 175.3L190.6 175.5L189.6 173.9L188.3 176.7L195.9 180.1L194.6 182.9L196.7 187.4L195.9 188.5L192 190.4L184.9 194.9L179.2 196.3L172.8 199.8L175.3 207.7L178.5 206.9L181.5 209L186 209.7L187.8 204.3L192.2 201.1L201.4 215.2L217.1 200.3L225.5 195.9L225.3 193.5L224.2 189.3L226.4 187.7L226.3 181.8L228.3 181.8L228.2 170L227.2 170L227 168.5L226 169.3L218.6 168.7L195.2 173.2L198.2 177.9L206.1 182.1L210.1 182.9L215.6 182L226.2 181.7L211 182.9L209.2 182.9L206.4 182.3L206.2 183.3L204.2 182.5L204.3 181.6L201.1 179.9L200.5 180.9L196.4 178.1L196.9 176.5L195 173.2L192.1 173.9L191.7 171.9L193.5 172.1L193.3 173.1L194.9 172.8L191.7 166.4L190.9 166.8L190.4 166.1L184.3 165.3L179.6 165.2L178.7 168.5L188.6 173ZM201.1 266.2L199.4 267.1L201.3 270.9L201 267.7L202.5 267.5L203 265.7L204.7 266.1L204.8 261.7L203.7 261.1L201.1 255.8L201.1 251.8L198.4 251.4L198.2 252.3L187.3 254.1L183.8 262.3L180.1 265.6L179.1 264.7L175.9 269.2L177.8 269.2L184.2 264.9L189.9 258.3L196 263L199.9 263.9ZM159.9 252.9L147.6 255.1L148 256.8L146.4 257.3L146.7 258.1L150.8 256.9L151.2 257.9L141.4 263.1L142 264.7L155.5 262.4L177.2 255.8L176.9 255L162.6 259.8ZM257.4 67.4L252.2 68.7L250.7 66.9L246.5 68.1L250.9 78.5L252.5 76.7L259.3 76.6L258.5 83.3L256.7 83.9L258.4 88.9L260.2 88.3L264.1 92.5L261 98.7L269.2 93L268.5 91.8L270.1 90.3L275.1 89.5L268.5 87.9L268.4 87.3L269 86.8L273 88.8L275.9 87.9L274.7 87.3L275 87.3L276.1 88L273.5 88.9L276.5 89.4L285.1 86L315.3 80.6L321.5 77.3L328.7 76.7L330.7 75.2L345.7 72.2L351 70.2L349.5 67.7L350.6 66L349.4 61.3L338.6 63.1L322.1 67.4L322.6 69.9L309.6 73.2L301.1 73.4L299.4 69L307.7 67.1L307.3 64.9L309.3 64.5L305 47.3L297.8 49.1L298.9 57.1L292.8 58.5L292.9 60.1L276.7 63.9L276.2 62.3L266.2 64.7L264.2 57.1L263.2 57.7L264.7 62L263.2 63L261.6 57.7L257.4 58.8L258.2 64.2ZM228.6 93.2L201.8 103.6L202.7 108.4L209.4 106.3L209.7 105.3L210.4 106L230.2 99.8L232.5 97.6L236.8 98.2L239.1 97.5L239 96.2L236.2 95.7L236.1 93.7L237.3 92.7L249.8 90.2L251 88.4L251.1 83.3L248.1 80.8L242.9 82L233 86.4L233.8 92.4ZM202.6 240.4L210.9 236.9L210.2 225.3L208.6 229L206 223.6L201.6 225.9L201.8 229L199.8 230.5L201.5 237.1L200.5 237.8ZM265.7 -8L252.6 -3L244.3 -3.2L234.9 -6L234 -4.3L242.1 9.4L255.6 12.1L270.5 9.2L274.7 10L276.3 10.6L275.8 12.5L271.2 12.5L270.6 13.3L276.3 14.7L279.4 13.3L290.1 17.8L291.9 21.1L293 20.5L314.8 23.4L315.8 22.3L322.9 21.3L327 22L335 20.6L297.6 17.7L305 17.2L339.5 19.8L346.2 18.7L351.8 15.7L349.1 15.2L349.4 11.3L340.3 5.7L336.8 -2L335.4 -2.4L329.9 -5L326.9 -6.2L326.7 -6.4L327.8 -5.9L327.3 -7.1L329.5 -8L309.4 -8L307.2 -3.8L304.9 -3.9L301.2 -1.6L300.5 -2L304.4 -8ZM285.6 -1.2L284.5 -3.9L285.8 -6.7L290.1 -4.3L292.3 -7.3L294.9 -7.3L296.6 -5.6L296.3 -1.3L290.8 -0L288.2 3.8L283.7 3.2L282.6 1.1L288.2 0.2L290.4 -2.4L294.4 -1.7L295.8 -3.4L295.6 -6.2L292.4 -7.1L288.2 -1.7ZM354.3 263.5L355 271.7L354.3 272.4L347.2 273.7L347.1 272.9L341.8 272.8L341.3 271L333.6 273.4L334 275.2L330.8 276.9L326.9 277.4L323.8 279.5L315.6 289.4L318.8 290.8L327.1 285.2L349.8 284.1L353.6 279.4L355 279.1L356.6 280.5L360.4 280.1L355.7 277.3L361.5 273.2L359.5 272.1L357.7 268.7L356.1 258.9ZM316.1 298L311.5 292.6L310 293.7L309.1 292.3L303.7 292.2L303 294.6L290.7 291.1L291.5 288.9L285.7 285.9L285.7 298L285.9 293.4L287.6 292.4L289.1 292.5L289.2 295.7L286.4 295.5L286.7 298L308.2 298L309.8 296.7L310.5 298ZM404.7 65.1L380.3 68.8L370.2 72.8L364.8 76.2L361.9 80.7L360.6 79.8L359.3 81.7L360.3 83.9L369.6 81.2L395.2 77.8L399.3 78.3L407.9 76.3L423.5 70.6L433.5 65.2L418.5 67ZM384.9 77.7L385 73.4L392.6 67.9L396.3 68.2L397.7 76.6ZM413.8 73.5L402.9 75.9L402.1 71.4L413.4 70.8ZM410.4 134.2L417.9 130.5L418.7 133.7L418 135.9L430.6 135.4L448.6 131.1L463.5 129.8L485.8 122.5L489.9 119.6L490 116.4L498.1 116.7L513.6 111L512.1 106.9L519 105.2L520.7 108.5L521.5 104.5L527 98.2L547.7 83.9L549 81.4L529.1 95L518.7 99.9L506.7 102.1L498.9 105.5L497.9 104.2L498.5 103.2L504.7 100.2L490.1 102.8L446.9 115.6L424.5 122.8L420.3 125.3L420.5 127.4L415.3 129.4ZM430.3 126.6L455.9 119.5L456.4 121.6L447.5 124.2L447.4 125.4L441.1 127.6L429.1 130.8L426 129.8L426.4 128.5L428.8 128.3ZM357.7 177.9L356.7 177.3L357.9 174.9L359.9 175.6L357.9 180.2L362.1 176L364.9 170.8L362 168L362 165.5L362.4 165.5L366 157.2L367.6 155.8L370 156.3L375.2 147.5L368.6 144.1L355.6 167.6L359.2 170.3L355.2 178L357.1 179.7ZM410.7 177.7L399 175.1L399 176.4L397.7 176.8L396.2 176.3L395.9 175.1L397 174.6L390.8 173.9L381.5 192.5L387.4 195.5L402 198.5L415.7 197.8ZM399.7 194.9L398.2 196L394.9 195.4L393.5 194L393.6 191.5L396.1 187.9L398.9 186.5L405.1 187.6L406.7 191.8L406.3 195.8ZM407.1 265.7L407.7 271.4L402.2 273.4L396.8 272L393.9 277.6L403.6 281.8L407 280.8L418 274.3L426.1 273L432.2 273.5L432 267L430.5 263L429.5 261.7L415 253.7L413.9 253.7L412.8 252.8L401.3 263.5L406.1 264.2ZM413.3 267L429.2 262.1L430.4 263.7L429.1 265.5L421.1 268.2L414.8 271.8L410.8 271.2L411.6 268.4L412.2 269.5L412.9 269.7L413.2 268.8L412.1 268.1ZM543.4 92.3L527.7 102L527.7 103.9L549.3 96.1L549.7 94.6L547.5 95.5L554.2 84.7L554.5 80.4L548.5 85.7ZM494 142.1L484.7 146.2L482.2 148.5L480.7 145.3L481.2 144.4L475.3 147.5L472.4 149.4L473.1 151L469.6 155.3L476.2 160.7L476.4 158.6L482 157.3L488.3 157.8L489.4 159.1L492.6 158.8L495.7 154.7L500.3 152.9L502.1 159.6L515.6 156.6L513.7 151.8L503.4 154.1L502.5 151.2L509.8 145.7L505.6 138.9L501.8 141.3L498.8 142.4L496.6 141.5ZM513.3 168.6L511.9 168.6L511.2 171.4L492.1 172L487.7 172.1L487 168.6L483.1 169.5L487.2 190.3L492.4 190L493.6 201.4L511.1 198.8L543.8 196.2L537.6 171.7L532.9 171.9L531.9 169.5L513.6 169.1L513.3 167.8ZM638.5 63.1L643.3 63.5L647.1 71.1L640.9 72.7L642.2 76.5L650.2 74.3L647.7 64.1L640 52.1L638.3 51.7L637.6 49.1L635.7 47.6L631.4 49.7L631.6 50.9L621.5 52.2L621.5 53.7L609.9 56.9L609.4 58.5L607.1 59.3L606.6 58.6L602.8 59.9L602.7 62.3L600.8 61L581.6 66.4L581.4 65.5L578.7 66.3L578.3 65.1L574.8 66.2L572.3 65.2L574.1 70.4L570.1 72.1L567.2 70.3L555.6 79.5L556.3 83.4L558 83L554.4 86.7L549.7 94.6L557.8 88.9L564.5 87.3L564.1 86.6L565.5 86.1L565.8 86.9L568 85.3L571 87.2L576.8 84.3L581.3 81.3L581 80.1L582 79.7L578 73.6L589.4 67.5L595.5 65.9L596 68L603.9 65.6L605.5 68.1L603.8 63.4L617.4 58.6L617.2 55.4L630.3 53L636.5 56.2L639.6 54.3L643.5 61.4ZM555.2 135.4L576.1 125.4L585.3 119L585.1 118L593.5 113.4L592.7 111.9L578.7 118.5L562.2 124L563.1 124.9L559.4 125.7L559.7 126.5L556.3 127.7L555.7 126.2L553.8 126.9L550.1 129.1L549.2 131.2L550 135.5ZM539 169.4L545.7 195.8L588.9 183.8L587.1 180.4L583.7 178.3L581.3 180.7L579.2 180.9L579.1 178.9L574.3 173.2L573.7 169.8L557.5 166L556 166ZM572.2 203.9L571.1 222.2L582.2 221.8L585.8 224.6L591 224.5L599.2 222.3L605.1 215.9L603.9 210.3L602 209.5L597.4 208.8L597.5 208L597.4 207.8L578.5 204.9ZM656 143.5L650.9 153.4L647.8 155.8L648.8 157.6L647.6 157.5L647.3 159.5L648.4 159L649.7 161.1L648.6 162.7L651.1 164.5L651.3 163.4L651.9 163.8L653.5 162.6L652 163.6L650.2 161L653.1 159L656.6 158.7L657.7 160.3L661.4 158.3L661.8 159.5L663.7 159.9L666 165.7L666 145.3L661.8 143.8Z"/>
+              <path class="osm-minor" d="M46 51.3L37.5 43.2L30.1 28.2L26 24.2L17.9 20.5L0.2 24.7L-2 23.5L-1.8 18.8L6.6 12.8L7.4 8.9L4.8 5.8L-6.2 2.5L-8 -2.4L-7.2 -8M107.9 135.3L111.5 151.3L129.7 146.8M129 146L111.4 150.3L108.5 135.2M114 248.4L114.6 245.9L121.2 238L121.2 235.7L119.3 233.8L105.4 239.1L89.9 243.1L76.1 234L75 231.3L81.4 225L89.5 220.6L98 207.8L107.2 202.3L112.5 201.4L127.2 202.8L138.1 200.8L151.3 202.1L153.1 198.6L159.8 198.1L161.7 196.8L161.3 169.2L159.5 168L152.3 167.4L150.8 161L146.8 155.2L137.1 150L133.3 149.7M140.2 107.7L129.9 120.8L121.3 124L118.1 131.2L115.2 133.1M116.2 253.5L117.8 262.1M127.3 128.1L129.1 123.6L140.1 109.3M140.1 109.3L144 120.3L143 123.1L136.3 130.6L135.6 142.6L134.6 143.9M135.4 144.4L151.6 137.5M136.1 143.3L136.5 131.9L143.6 123.6L144.6 120.2L141.1 108M151.6 137.5L136.1 143.3M242.7 59.4L222.8 64.3L199.6 76.5L191.8 79.3L164.8 84.5L150.5 94.4L140.2 107.7M141.1 108L150.6 96.2L166.4 85L191.4 80.9L200.4 77.6L220.9 66.8L242.5 60.9M152.7 136.6L154.1 135L154 131M154 131L153 120.3L156.5 109.7L158.9 97L192.4 90.8L201 92.8L233 85.6L240.5 83.4L243.1 81.5M182.3 -8L185.9 34.7L185.3 37M188 36.8L186.6 31.4L183.7 -8M219.5 41.1L205.1 37.9L189.5 38.4M189.7 40.5L205.1 38.5L219.5 41.1M243.1 220.6L236.8 221.6L225.5 227.1L217.8 227.9L216.8 231.9L211 237.9M212.1 246.8L215.7 268.2M216.3 268L212.7 246.8M215.7 268.2L225.8 298M226.8 298L216.3 268M216.3 268L233.9 264.7L235.4 262L249.6 260.1M219.5 41.1L227.6 43.2L232.5 48.2L238.2 47.7M238.2 47.7L242.3 46.5L261.2 24.3L272.2 23.2M272.2 23.2L261.2 23.6L241.7 46.1L238.2 47.7M242.5 60.9L249.1 77.9M307.5 44.9L242.7 59.4M243.1 220.6L249.6 260.1M243.1 81.5L248.2 80.6L251 82.5M251.7 82L243.2 60.8M243.2 60.8L308.4 45.7M348.5 208.4L298.7 204.4L297.8 204.6L295.8 217.1L277 218.6L270.3 217.7L248.3 220.2M256.1 258.9L256.4 243.5L252.2 229.6L249.4 224.4M249.4 224.4L251.3 221.1L269.9 218.3L276.5 219.1L292.9 217.6L347.5 220.5M249.6 260.1L255.7 298M249.6 260.1L256.1 258.9M260.4 100L250.7 96.6M253.8 106.9L250.7 96.6M250.7 96.6L248.1 94.5L238 95.5L237 94.5L250.5 90.7L252.3 85.6L251.7 82M251 82.5L251.7 85.4L250.1 90.1L237.4 92.8L236.1 94.7L237.8 96.3L249.2 95.7L252.9 107.4L253.8 106.9M253.8 106.9L260.4 100M256.1 298L255.5 293.1L257.6 284.9L256.1 258.9M260.4 100L264.9 95.8L271.8 92.4M271.8 92.4L276 92.2L283.2 88.9M330.9 76.2L321.1 77.6L315.9 80.7L286.7 86.4L271.8 92.4M272.2 23.2L281.3 26.7L307.5 44.9M285.7 87.7L316.2 81.1L321.3 78L331.7 76.8M309 47.2L312.1 57.1M313.2 43.2L319.1 39.8L379.1 23.8M375.1 61.2L348.1 71.9L331.5 76M331.7 76.8L348.5 72.5L379.1 59.9M376 -8L370.4 -2.7L374.8 6.9M375.4 8.1L379.1 23.8M376.1 -2.4L375.6 4.5M379.1 23.8L380.4 39.6M380.4 39.6L381.4 44.3L379.1 59.9M400.7 -8L399.7 -5.4L398.3 -4.9L383.7 -2.7L379.7 -4.6M380 59.5L382.5 45.3L380.4 39.6M380 59.5L390.6 55.9L399.5 55.6M380.2 140.6L382.5 142L384.2 141.5L391.2 136.8M388.5 86.5L380.6 87.3M380.7 87.9L388.6 87.3M391.2 136.8L384 140.8L380.9 140.1M391.2 136.8L398.6 134.8L405.3 134.6L419.9 139L433.4 139.1L450.8 134.6L462.7 134.8L481 126.5L521 113.5M526 265.1L463.2 285.5L440.1 288.1L408.8 284.6L391.4 292.7M391.8 293.5L409 285.4L433.7 288.7L448.9 288.6L464 286.4L526.4 266.2M513.9 41.4L508.4 53L493.7 63.1L420.4 88.4L403.7 85.7L392.3 86.2M392.4 87L403.6 86.4L419.6 89.4L431.2 86L495.8 63L508.4 54.2L513 45.7M450.3 -4.3L455.8 -1.1M457.6 -0.1L464.2 3.8M466.2 19.4L465.4 6.9M466.2 19.4L472.3 20.3L504.9 19.5L514.7 20.7M514.7 20.7L514.2 17.2L512.9 16.5L505.4 18.8L466.2 19.4M544.8 198.4L477.6 203.8M477.8 204.6L545.1 199.4M513 45.7L514.3 43.6L516.3 43.2L527.2 48.7M519.6 30.5L513.9 41.4M514.7 20.7L522.2 24.7M527.3 47.9L514.7 41.5M514.7 41.5L519.6 30.5M522.2 24.7L519.6 30.5M521 113.5L530 139.9L544.8 198.4M532.3 99.2L526.4 100.8L524 102.8L520.8 109.9L521 113.5M522.2 112.7L525.9 103.2L532.3 99.2M522.3 113.6L556 104.2L596.5 98.1L620.6 98.2L659.7 102.9L661.6 102L622.1 97.5L589.2 98L555.9 103.3L522.2 112.7M542.7 -7.2L534.8 -6.7L533.6 6.2L522.2 24.7M545.8 198.3L530.9 138.5L522.3 113.6M531.7 234.5L534.4 246.6L525.5 261.1L526 265.1M526.4 266.2L529 275L528.9 285.3M527.1 264.8L526.7 261.3L535.6 246.7L531.7 234.5M609.6 246.6L599.5 250.2L561.8 253.9L527.1 264.8M587.3 11.1L546.9 32.4L539.2 40.2L527.3 47.9M528.9 285.3L530.2 275.4L527.4 265.9M527.4 265.9L562.6 254.6L601.2 250.8L610.2 247.8M528.1 48.3L539.6 40.8M528.4 298L528.9 285.3M530.2 48.8L542.1 49.5L547.1 51L551.7 48.4L554.1 49.1L554.8 51.9L551.6 56.9L555.4 65.3L557.6 74.6M531.7 234.5L529.2 234.6L521.6 229.7L525.2 218L545.2 205.2M532.3 99.2L543.8 91.6L549.5 84.2L569.5 66.4L578.7 60.9L599.8 43.6L628.1 38.9M539.9 40.6L548 33L587.8 11.9M545.2 205.2L546.3 203.7L546 199.4M666 207.3L627.9 211.1L545.8 198.3M546 199.4L626.5 211.8L666 208.1M622 -8L588.1 10.6M588.9 11.2L623.7 -8M610.2 247.8L622.2 261.5L642.4 277.7L666 288.8M666 288L643 277L622.7 261L610.8 247.6M610.8 247.6L639.2 241L666 238.6M666 237.5L635 240.8L613.2 245.6M666 44.7L642.6 49.4"/>
+              <path class="osm-rail" d="M-66 105.7L-61.1 101.3L-51.2 85.6L-38.5 79.3L-27.8 78.3L-14.5 80.4L-10 82.4L0.4 91L5.1 92.6L11.3 92.7L34.7 85.4L60.7 73.5L82.9 69.9L137.4 54.1L143.7 54.2L150.1 55.9L163.6 65.4L172.1 69.1L181.7 70.7L190.6 69.8L259.8 52.6L265.8 48.3L286.5 24.6L291.4 20.5M231.9 -8L239.7 -4.5L248.7 -3.2L257.7 -4.5L265 -8M264.5 -8L256.8 -4.5L248.7 -3.5L239.8 -4.8L232.4 -8M325.3 298L317.6 293.9L303.3 278.7L294.7 275.8L253.1 285.8L246.7 290.7L243.4 298M250.7 287.5L256.4 285.1L290.2 276.7M290.2 276.7L296.6 276.3L302.6 278.5L317 293.8L324.3 298M290.2 276.7L296.4 277L303 279.8L317.2 294.4L323.3 298M297.6 18L305 17.6L331.2 19.9M394.1 50.6L387.9 20.5L383.6 14L378 10.2L371.5 8.4L365.8 8.8L345.4 19.3L331.2 19.9M331.2 19.9L345.4 19.6L365.9 9.1L372.5 8.9L378.9 10.9L384.6 15.6L388.1 21.7L394.8 55M375.4 264.1L377.1 275.8L375.3 281L371.9 285.3L358.3 296.2L340.9 298M346.3 298L354.5 297.5L359.8 295.9L373.9 283.7L376.6 279.3L377.7 274.4L375.6 264M352.4 298L361.7 295.2L376.3 283.2L385.2 281.1L393.8 282.8L423.5 298M420.4 126.1L412.1 127.3L403.6 130.4L391.8 137L384.4 143.7L379.4 151.3L360.9 192.8M420.4 126.4L404.8 130.2L394.1 135.8L386.7 141.8L381.7 149.3L361.1 193M375.3 166.1L362.1 193.3M377.2 166L362.4 193.4M388.2 131.2L363 132.8M363 132.4L376.4 132.3L401.7 129.2L431.4 120M363.1 193.7L373.7 176.2L382.3 158L386.3 145.5L389.3 140.7L395.5 135.3L405 130.4L419.9 127M363.4 193.8L366.8 187.2L376.1 176.8L383.9 160.3L386.2 147.9L389.9 141.1L395.9 135.4L404.9 130.8L419.8 127.3M373.7 -8L380.5 1.2L387.9 14.9L394.1 50.6M395.1 55L388.2 14.8L380.8 1L374.1 -8M377.4 263.4L380.3 270.9L385.1 277.2L405.1 287.7M426.7 298L387.3 278.6L381.7 272.8L377.7 263.3M378.1 262.1L381.4 271.5L387.5 278.4L428.5 298M429.3 298L387.8 278.1L381.2 270.5L378.7 262M388.2 131.2L380.4 133M431.4 120L404.1 129L388.2 131.2M436.5 118.1L404 128.4L391 130.2M394.8 55L402.3 101.9M436.5 118.1L417.1 121.6L410.5 120L406.1 116.2L403.6 108.6L395.1 55M405.1 287.7L426 298M405.1 287.7L424.2 298M486.2 103.3L431.4 120M578.2 34.4L568 41.2L558.9 49.3L531.7 83.4L522.8 91.4L511.1 97L480 104.6L436.5 118.1M486.2 103.3L497.8 100.6M486.2 103.3L508.2 99.1M497.8 100.6L512.1 97.2M509.9 98.3L497.8 100.6M508.2 99.1L500.8 102.5M509.2 98.9L500.9 102.8M571.3 51.6L562.1 63.2L529.2 91.8L519 97.6L502.7 102.8M573.9 298L536.4 288.8L527 287.7L514.5 290.4L502.7 298M502.8 103L519.1 97.9L527 93.8L559.9 65.6L571.9 51.4L578.2 36M503.3 298L514.7 290.7L526.9 288.1L536.4 289.3L572.6 298M570.5 298L533.7 289.3L526.9 288.7L514.9 291.2L503.8 298M504.4 298L516.1 291L527.3 289L569.3 298M504.5 298L516.3 291.4L527.3 289.6L555 295.7L560.5 298M509.2 98.9L519.7 95.5L533 87.8M571.3 51.6L561.7 62.9L532.9 86.9L521.5 94.2L511 98M578 35L566.9 42.6L557 51.9L530.2 86.3L522.8 92L512.1 97.2M513.9 96.7L522.9 92.2L530.5 86.5L557.4 51.9L566 43.7L578 35.5M513.9 96.7L523 92.9L530.7 87.3L557.7 52.1L566.6 43.7L577.8 36.1M540.7 83L566.9 59L574.5 47.4L578.6 35.7M571.3 51.6L577.8 36.1M578.2 34.4L579 19.6L576 -8M576.4 -8L578.1 9.4M578.1 8.1L576.7 -8M579.1 13.4L577.1 -8M577.9 -8L579.1 13.4M579.8 26L578.2 -8M578.2 34.4L579.4 26M578.5 34.2L579.4 26M578.6 35.7L590 30.5L601.7 28.9L666 36.8M578.6 34.2L579.8 26M666 36.2L649.5 35.2L602.5 28.6L590.4 30L578.7 35M666 35.8L649.6 34.9L602.5 28.2L590 29.8L578.8 34.6M666 34.1L648.1 33L590.6 24.8L584.6 20.2L581.3 14.5L578.9 -8M578.9 34L579.8 26M666 35.5L649.6 34.5L602.2 27.9L591 29.2L578.9 34M579.4 26L579.1 13.4M666 35.1L593.4 26.5L585.4 22L579.7 13.3M666 34.7L593.5 26.2L585.6 21.8L579.9 13.1"/>
+              <path class="osm-major" d="M184 38.5L100 46.1L29.8 55.2L-66 81.4M-66 82.4L32.1 55.9L102.4 46.7L184.2 40.9M-50.1 194.1L-66 200.4M-66 202.1L-49.6 195.3M-45.5 200.9L-30.5 205.4L-28.6 208.4L-29 211.9L-33.6 215.4L-53.8 218.8L-66 224.4M195.5 243L174.2 243L105.9 256.2L93.6 256L85.4 259L67.9 258.4L42.4 261.6L20.6 262.9L-13 271.6L-66 274.3M-66 275.4L-12.8 272.5L19.6 264L65.2 259.9L77.7 259.5L125.4 262.2L137.1 257.4L155.6 252.4L166.4 252.1L180.8 247.4L193 248.5L196.6 245.2L200.3 246M115.2 133.1L64.1 142.3L48.7 146.5L27.1 156.6L-9.2 177.2L-50.1 194.1M-49.6 195.3L-45.5 200.9M-45.5 200.9L-49 195M-49 195L-10.5 179.1L17.9 162.5L49.4 147.3L62.6 143.6L119.9 133M119.9 133L119.9 140M124.6 123.8L121.6 127.6L119.9 133M120.7 139.8L120.7 132.7M120.7 132.7L122.3 127.8L125.5 124M120.7 132.7L127.3 128.1M188.2 42.3L189.8 40L188.9 37.4L186.1 36.7L184 38.5M185.6 42.3L186.6 43.4L188.9 72.3L192.4 79.1M192.7 79L189.8 71.6L188.2 42.3M211 237.9L201 242.7M201.2 246.3L205.9 247.3L212.1 246.8M212 245.8L205.8 246.4L201.2 245.4M212.5 245.9L211 237.9M211 237.9L212 245.8M379 60.9L378.2 79.6L382 116.8L380.8 138.2L363.3 175L360.1 179.5L347.7 191.4L343.4 204.4L342.5 227.4L344.4 262.3L347.6 273.2L348.3 298M349 298L348.4 273.4L350.7 262.8L347.4 222.2L348.7 205.5L359.8 192.5L363.2 183.9L365.6 172.2L381.7 137.3L382.6 116.1L379.3 80.5L379.7 63M408 -8L406.9 35.2L396.6 53.3L375.1 61.2M399.5 55.6L405.7 55.6L407.4 53.7L408.5 -8M584.1 -8L583.6 7.3L587.2 16.5L592 22.1L603.6 30.6L616.3 32.4L624.4 36.7L641.4 52.1L649.9 65.8L651.9 82.5L654.6 90.3L660.9 102L666 105.4M584.7 2.3L586.6 10L592 14.5L666 27.4M666 104.9L661.6 102L655.3 90.1L652.1 80.1L650.5 65.7L641 50.6L623.7 35.4L616.5 31.7L604 30L592.3 21.5L587.9 16.7L584 6.9L584.9 -8M666 26.3L593.2 13.5L587.1 9.4L585.6 2.3"/>
+              <path class="osm-water" d="M467.5 -8L471 3.3L477.1 2.4L474.9 -8ZM482.6 1.3L481.9 14.4L478.9 22.6L474.9 29L461.8 42.4L447.1 49.8L428.2 56.6L416.6 57.5L398.9 56.9L387.7 59.3L343.8 75.7L324.1 79.3L318.7 81.3L302.7 83.6L286.4 88.1L278.6 93L272.8 98.3L262 115.6L257.6 130.6L255.3 132.3L249.8 133.4L243.7 138.1L242.4 153.8L239.2 166.2L239.9 169L242.7 171.8L239.8 166.2L243.3 152.3L243.7 141.5L245.9 138.5L245.3 137L253 133.5L248.7 155.2L248.7 158.4L249.4 158.5L249.3 156.3L249.5 158.6L245.4 171.4L247.4 197.1L246.1 197.2L246.5 206L248 206L249.7 209.8L249.5 213.1L256.8 236.9L262.4 271.9L261 274.8L263.2 274.3L263.5 281.4L266.1 291.4L263.8 298L267 298L267.4 296.9L268 298L279.1 297.9L274.8 274.3L271 238.6L270.3 219.5L272.9 208.3L272.8 199.2L271.5 190L267.5 179.7L267.6 172.9L266.7 171.9L269.1 156.7L271.5 149.2L267.4 149.6L266.8 143L268 146L272 146.9L272.1 143.8L270.6 144.1L270.4 142.7L271 136.9L272.2 140.1L271.1 130.2L272.3 121.1L275.1 113.8L280.7 105.5L285.3 101L292.1 96.8L304.6 93L363.8 88.3L406.3 81.7L413.9 79L434.5 67.3L454.8 58.2L474.2 45.2L481.8 36.6L486.4 28.9L489.2 22.2L492.3 9.3L492.5 0.2L491.3 -8L480.6 -8ZM250.9 195.1L252.4 215.4L248.2 198.1L247.2 184.2L247.8 183.4L247.5 182.6L247.1 177.2L247.2 173.3L247.5 170.7L248.5 165.6L251 157.4L248 168.3L247.3 176L247.6 182.1ZM251.7 179.1L252.2 168.3L254.3 163.3L257.4 182.5L256.9 193.2L255.9 194.4L253.8 189.5ZM269.6 212.5L264.4 193.4L264.5 185.4L265.3 184.5L270.5 192.5ZM433.5 65.2L419.3 72.4L399.3 78.3L395.2 77.8L369.6 81.2L358.3 84.4L354.8 84.2L360.6 79.8L361.9 80.7L364.8 76.2L370.2 72.8L388.8 66.6L401.5 65.1L418.5 67ZM495.8 -8L497.3 12.2L503 12.1L498.4 -8ZM513.1 -7.9L517.6 7.6L522.1 7.5L518.4 -6.5L519.5 -7L522.9 -5.6L526.3 7.6L528.9 7.5L527.8 -5.4L526.9 -6.4L522.9 -8Z"/>
+            </g>
+            <text class="river-name" x="244" y="262" text-anchor="end">Vltava</text>
+
+            <g class="pin c-kavalirka"><circle class="halo" cx="60" cy="259" r="15"/><circle cx="60" cy="259" r="7"/><text x="74" y="264">Kavalírka</text></g>
+            <g class="pin c-mat"><circle class="halo" cx="296" cy="203" r="15"/><circle cx="296" cy="203" r="7"/><text x="296" y="232" text-anchor="middle">MAT</text></g>
+            <g class="pin c-svetozor"><circle class="halo" cx="322" cy="174" r="15"/><circle cx="322" cy="174" r="7"/><text x="309" y="170" text-anchor="end">Světozor</text></g>
+            <g class="pin c-lucerna"><circle class="halo" cx="327" cy="179" r="15"/><circle cx="327" cy="179" r="7"/><text x="339" y="195">Lucerna</text></g>
+            <g class="pin c-oko"><circle class="halo" cx="346" cy="44" r="15"/><circle cx="346" cy="44" r="7"/><text x="360" y="49">Bio Oko</text></g>
+            <g class="pin c-atlas"><circle class="halo" cx="385" cy="105" r="15"/><circle cx="385" cy="105" r="7"/><text x="399" y="110">Atlas</text></g>
+            <g class="pin c-pritomnost"><circle class="halo" cx="404" cy="155" r="15"/><circle cx="404" cy="155" r="7"/><text x="418" y="160">Přítomnost</text></g>
+            <g class="pin c-pilotu"><circle class="halo" cx="424" cy="249" r="15"/><circle cx="424" cy="249" r="7"/><text x="438" y="254">Pilotů</text></g>
+            <g class="pin c-aero"><circle class="halo" cx="540" cy="112" r="15"/><circle cx="540" cy="112" r="7"/><text x="540" y="140" text-anchor="middle">Aero</text></g>
+
+            <g class="scale"><line x1="519" y1="278" x2="583.65" y2="278"/><line x1="519" y1="273" x2="519" y2="283"/><line x1="583.65" y1="273" x2="583.65" y2="283"/><text x="551" y="268" text-anchor="middle">1 km</text></g>
+          </svg>
+          <p class="map-credit"><span lang="en">Map data</span><span lang="cs">Mapová data</span> © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"><span lang="en">OpenStreetMap contributors</span><span lang="cs">přispěvatelé OpenStreetMap</span></a></p>
+        </div>
+
+        <div>
+          <p class="kicker"><span lang="en">The cinemas</span><span lang="cs">Kina</span></p>
+          <h2><span lang="en">Nine cinemas, from Košíře to Žižkov</span><span lang="cs">Devět kin od Košíř po Žižkov</span></h2>
+          <p class="intro" lang="en">Each has its own colour in KYNO, on every row, card and map pin. The Map view shows today’s program at each, with directions in Google Maps, Mapy.com or Apple Maps.</p>
+          <p class="intro" lang="cs">Každé má v KYNO svou barvu, na každém řádku, kartě i špendlíku na mapě. Mapa ukáže dnešní program každého kina a cestu tam v Google Maps, Mapy.com nebo Apple Maps.</p>
+
+          <p class="group-label">Aerofilms</p>
+          <ul class="cinemas">
+            <li class="c-aero"><a href="https://www.kinoaero.cz/" target="_blank" rel="noopener">Kino Aero</a><span class="where">Žižkov</span></li>
+            <li class="c-oko"><a href="https://www.biooko.net/" target="_blank" rel="noopener">Bio Oko</a><span class="where">Holešovice</span></li>
+            <li class="c-lucerna"><a href="https://www.kinolucerna.cz/" target="_blank" rel="noopener">Kino Lucerna</a><span class="where"><span lang="en">New Town</span><span lang="cs">Nové Město</span></span></li>
+            <li class="c-svetozor"><a href="https://kinosvetozor.cz/" target="_blank" rel="noopener">Kino Světozor</a><span class="where"><span lang="en">New Town</span><span lang="cs">Nové Město</span></span></li>
+            <li class="c-pritomnost"><a href="https://www.kinopritomnost.cz/" target="_blank" rel="noopener">Kino Přítomnost</a><span class="where">Žižkov</span></li>
+          </ul>
+          <p class="group-label"><span lang="en">And</span><span lang="cs">A dále</span></p>
+          <ul class="cinemas">
+            <li class="c-kavalirka"><a href="https://www.kinokavalirka.cz/" target="_blank" rel="noopener">Kino Kavalírka</a><span class="where">Košíře</span></li>
+            <li class="c-atlas"><a href="https://kinoatlaspraha.cz/" target="_blank" rel="noopener">Kino Atlas</a><span class="where">Karlín</span></li>
+            <li class="c-pilotu"><a href="https://kinopilotu.cz/" target="_blank" rel="noopener">Kino Pilotů</a><span class="where">Vršovice</span></li>
+            <li class="c-mat"><a href="https://www.mat.cz/kino/" target="_blank" rel="noopener">Kino MAT</a><span class="where"><span lang="en">New Town</span><span lang="cs">Nové Město</span></span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ privacy ============ -->
+  <section class="band" id="privacy">
+    <div class="wrap">
+      <p class="kicker"><span lang="en">Privacy</span><span lang="cs">Soukromí</span></p>
+      <h2><span lang="en">Nothing about you leaves your browser</span><span lang="cs">Nic o vás neopouští váš prohlížeč</span></h2>
+      <div class="trio">
+        <div>
+          <span class="big"><span lang="en">No account</span><span lang="cs">Bez účtu</span></span>
+          <p lang="en">Click the icon and it works. There is nothing to sign up for.</p>
+          <p lang="cs">Klikněte na ikonu a funguje to. Není třeba se k ničemu přihlašovat</p>
+        </div>
+        <div>
+          <span class="big"><span lang="en">No tracking</span><span lang="cs">Žádné sledování</span></span>
+          <p lang="en">No analytics, no ads and no cookies of its own.</p>
+          <p lang="cs">Žádná analytika, žádné reklamy ani vlastní cookies.</p>
+        </div>
+        <div>
+          <span class="big"><span lang="en">No servers</span><span lang="cs">Žádné servery</span></span>
+          <p lang="en">KYNO reads the cinemas’ public program pages, without cookies, and keeps what it saves in your browser.</p>
+          <p lang="cs">KYNO čte veřejné stránky s programem z webů kin, bez cookies, a co si uloží, zůstává ve vašem prohlížeči.</p>
+        </div>
+      </div>
+      <p class="after-trio"><a class="text-link" href="privacy-policy.html"><span lang="en">Read the privacy policy</span><span lang="cs">Přečtěte si zásady ochrany soukromí</span></a></p>
+    </div>
+  </section>
+
+  <!-- ============ questions ============ -->
+  <section class="band" id="faq">
+    <div class="wrap">
+      <p class="kicker"><span lang="en">Questions</span><span lang="cs">Otázky</span></p>
+      <h2><span lang="en">Before you install</span><span lang="cs">Než si ho nainstalujete</span></h2>
+      <div class="faq">
+        <details>
+          <summary><span lang="en">Is KYNO free?</span><span lang="cs">Je KYNO zdarma?</span></summary>
+          <p lang="en">Yes. There are no ads, no account and nothing to pay.</p>
+          <p lang="cs">Ano. Žádné reklamy, žádný účet, nic se neplatí.</p>
+        </details>
+        <details>
+          <summary><span lang="en">Is it made by the cinemas?</span><span lang="cs">Dělají ho kina?</span></summary>
+          <p lang="en">No. KYNO is an unofficial extension. It isn’t connected to any of the cinemas, ČSFD or Letterboxd. The programs and tickets come from the cinemas’ own websites.</p>
+          <p lang="cs">Ne. KYNO je neoficiální rozšíření. Nesouvisí s žádným z kin, s ČSFD ani s Letterboxd. Programy a vstupenky pocházejí z webů samotných kin.</p>
+        </details>
+        <details>
+          <summary><span lang="en">Which browsers are supported?</span><span lang="cs">Jaké prohlížeče jsou podporovány?</span></summary>
+          <p lang="en">Chrome, Brave and Edge on a computer. Versions for Firefox and for Safari on iPhone are in preparation.</p>
+          <p lang="cs">V Chrome, Brave a Edge na počítači. Verze pro Firefox a pro Safari na iPhonu se připravují.</p>
+        </details>
+        <details>
+          <summary><span lang="en">Do I need a ČSFD or Letterboxd account?</span><span lang="cs">Potřebuji účet na ČSFD nebo Letterboxd?</span></summary>
+          <p lang="en">No. Everything except your ratings works without one. Reading your ratings stays off until you switch it on, and even then KYNO reads only the film pages you open while logged in. It never asks for your password.</p>
+          <p lang="cs">Ne. Všechno kromě vašich hodnocení funguje i bez něj. Zobrazování vašich hodnocení zůstává vypnuté, dokud tuto funkci nezapnete, a i poté KYNO načítá pouze stránky filmů, které otevřete, když jste přihlášeni. Nikdy vás nepožádá o zadání hesla.</p>
+        </details>
+        <details>
+          <summary><span lang="en">What if a cinema’s website is down?</span><span lang="cs">Co když web některého kina nefunguje?</span></summary>
+          <p lang="en">KYNO keeps showing that cinema’s last downloaded program and says at the bottom which website didn’t answer. It tries again 15 minutes later.</p>
+          <p lang="cs">KYNO neustále zobrazuje poslední stažený program z kina a v dolní části uvádí, která webová stránka neodpověděla. O 15 minut později to zkusí znovu.</p>
+        </details>
+        <details>
+          <summary><span lang="en">Does it put a load on the cinemas’ websites?</span><span lang="cs">Nezatěžuje weby kin?</span></summary>
+          <p lang="en">Very little. A program is downloaded again only when it’s over two hours old, film details one page at a time, and with several windows open only one of them downloads.</p>
+          <p lang="cs">Velmi málo. Program se stáhne znovu až tehdy, když uplynuly více než dvě hodiny od posledního stažení, podrobnosti o filmu se načítá po jednotlivých stránkách a při otevření několika oken se stahuje pouze v jednom z nich.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ install ============ -->
+  <section class="band cta-band" id="install">
+    <div class="wrap">
+      <div>
+        <h2><span lang="en">Tonight’s program is one click away</span><span lang="cs">Dnešní program je na dosah jednoho kliknutí</span></h2>
+        <p lang="en">Free and without an account. For Chrome, Brave and Edge.</p>
+        <p lang="cs">Zdarma a bez účtu. Pro Chrome, Brave a Edge.</p>
+      </div>
+      <div>
+        <a class="ticket ready" href="#install" data-store>
+          <span class="main"><span lang="en">Add to Chrome</span><span lang="cs">Přidat do Chrome</span></span>
+          <span class="stub"><span lang="en">Free</span><span lang="cs">Zdarma</span></span>
+        </a>
+        <span class="stamp soon"><span lang="en">Coming soon to the Chrome Web Store</span><span lang="cs">Brzy v Internetovém obchodě Chrome</span></span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="brand" href="#top" aria-label="KYNO"><svg aria-hidden="true"><use href="#ky-icon"/></svg>KYNO</a>
+    <div>
+      <p>© 2026 Fachman · <a href="mailto:fachmanboulevard@gmail.com"><span lang="en">Contact</span><span lang="cs">Kontakt</span></a> · <a href="privacy-policy.html"><span lang="en">Privacy policy</span><span lang="cs">Zásady ochrany soukromí</span></a></p>
+      <p lang="en">Unofficial. KYNO is not affiliated with, endorsed by or connected to any of these cinemas, ČSFD or Letterboxd. Programs, film information, ratings, names and trademarks belong to their owners.</p>
+      <p lang="cs">Neoficiální. KYNO nesouvisí s žádným z těchto kin, s ČSFD ani s Letterboxd, není jimi podporováno ani schváleno. Programy, informace o filmech, hodnocení, názvy a ochranné známky patří jejich vlastníkům.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // The Chrome Web Store listing. Once the extension is published, put its address
+  // here: the buttons then link to it and read "Add to Chrome".
+  const STORE_URL = '';
+
+  if (STORE_URL) {
+    for (const a of document.querySelectorAll('a[data-store]')) {
+      a.href = STORE_URL;
+      a.target = '_blank';
+      a.rel = 'noopener';
+    }
+    document.body.classList.add('in-store');
+  }
+
+  // ---- language: #cs or #en in the address, else the last choice, else the browser's
+
+  const LANG_KEY = 'kyno-site-lang';
+
+  function browserLang() {
+    for (const l of navigator.languages || [navigator.language || '']) {
+      if (/^(cs|sk)\b/i.test(l)) return 'cs';
+      if (/^en\b/i.test(l)) return 'en';
+    }
+    return 'en';
+  }
+
+  function hashLang() {
+    const h = location.hash.slice(1);
+    return h === 'cs' || h === 'en' ? h : null;
+  }
+
+  function savedLang() {
+    try {
+      const s = localStorage.getItem(LANG_KEY);
+      return s === 'cs' || s === 'en' ? s : null;
+    } catch {
+      return null;
+    }
+  }
+
+  let renderDemo = () => {}; // the demo popup, drawn again in the new language
+
+  function setLang(lang, save) {
+    document.body.dataset.lang = lang;
+    document.documentElement.lang = lang;
+    for (const b of document.querySelectorAll('.lang button')) {
+      b.setAttribute('aria-pressed', String(b.dataset.set === lang));
+    }
+    renderDemo();
+    if (save) {
+      try { localStorage.setItem(LANG_KEY, lang); } catch { /* private window: not remembered */ }
+    }
+  }
+
+  for (const b of document.querySelectorAll('.lang button')) {
+    b.addEventListener('click', () => setLang(b.dataset.set, true));
+  }
+
+  window.addEventListener('hashchange', () => {
+    const l = hashLang();
+    if (l) setLang(l, true);
+  });
+
+  setLang(hashLang() || savedLang() || browserLang(), false);
+
+  // ---- the dates in the pictures follow the calendar ("Thu 3.", "Čt 3."), as in the popup
+
+  function pragueToday() {
+    const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Prague', year: 'numeric', month: 'numeric', day: 'numeric' })
+      .formatToParts(new Date());
+    const get = (t) => Number(parts.find((p) => p.type === t).value);
+    return Date.UTC(get('year'), get('month') - 1, get('day'));
+  }
+
+  const DAY = 86400000;
+  const weekdayFmt = {
+    en: new Intl.DateTimeFormat('en-GB', { weekday: 'short', timeZone: 'UTC' }),
+    cs: new Intl.DateTimeFormat('cs-CZ', { weekday: 'short', timeZone: 'UTC' }),
+  };
+
+  function label(t, lang) {
+    const wd = weekdayFmt[lang].format(t);
+    return `${wd.charAt(0).toUpperCase()}${wd.slice(1)} ${new Date(t).getUTCDate()}.`;
+  }
+
+  function fill(el, t) {
+    for (const lang of ['en', 'cs']) {
+      const span = el.querySelector(`[lang="${lang}"]`);
+      if (span) span.textContent = label(t, lang);
+    }
+  }
+
+  try {
+    const today = pragueToday();
+    for (const el of document.querySelectorAll('[data-day]')) {
+      fill(el, today + Number(el.dataset.day) * DAY);
+    }
+    // Rememberfilm's matches fall on the coming Friday, Saturday and Sunday
+    // (ISO weekdays 5, 6, 7), after today
+    const iso = (t) => ((new Date(t).getUTCDay() + 6) % 7) + 1;
+    let friday = today + DAY;
+    while (iso(friday) !== 5) friday += DAY;
+    for (const el of document.querySelectorAll('[data-weekday]')) {
+      fill(el, friday + (Number(el.dataset.weekday) - 5) * DAY);
+    }
+  } catch { /* the dates written in the page stay */ }
+
+  // ---- the popup in the opening section, working: a made-up program over eight
+  // days, drawn the way the extension draws it. The clock stands at 19:12 today.
+  // Links can't go anywhere (the films don't exist), so a note says what they'd open.
+
+  function initDemo() {
+    const demo = document.getElementById('demo');
+    const badge = document.querySelector('.hero .badge');
+    const NOW = 19 * 60 + 12;
+    const SOON_DAYS = 7;
+
+    const T = (hm) => { const [a, b] = hm.split(':'); return Number(a) * 60 + Number(b); };
+    const pad = (n) => String(n).padStart(2, '0');
+    const fmt = (m) => `${pad(Math.floor(m / 60) % 24)}:${pad(m % 60)}`;
+    const fmtLeft = (m) => (m >= 60 ? `${Math.floor(m / 60)}h ${pad(m % 60)}m` : `${m} min`);
+    const fmtLen = (m) => (m >= 60 ? `${Math.floor(m / 60)} h ${pad(m % 60)} min` : `${m} min`);
+    const plain = (s) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase().trim();
+    const cz = (n, one, few, other) => (n === 1 ? one : n >= 2 && n <= 4 ? few : other);
+
+    const TEXT = {
+      en: {
+        region: 'Interactive demo of the KYNO popup', search: 'Search film…', views: 'View',
+        time: 'By time', film: 'By film', map: 'Map', all: 'All', allTitle: 'Show all cinemas',
+        cinemas: 'Cinemas', nCinemas: (n) => `${n} cinemas`, want: 'Want to see', travel: 'Travel time',
+        today: 'Today', tomorrow: 'Tomorrow', range: '5 days', rate: 'To rate',
+        ended: 'ended', endedLine: 'Ended ↑', now: (x) => `Now ${x}`, left: (x) => `${x} left`,
+        leave: (x) => `leave ${x}`, late: 'too late', only: 'only', choose: 'Choose cinemas',
+        notFound: 'Not found in the program of the selected cinemas.',
+        emptyDay: 'Nothing on this day for the selected filters.',
+        matching: (n, q) => `${n === 1 ? '1 screening' : `${n} screenings`} matching “${q}”`,
+        watchCount: (n) => (n === 1 ? '1 film watched' : `${n} films watched`),
+        watchNone: 'No film watched yet. Click the bell next to a film.',
+        noMatch: 'No matching screening now.', anyCinema: 'any cinema', anyTime: 'any time',
+        seen: (x) => ['Seen ', x, '?'], rateOn: 'Rate on ČSFD', dismiss: 'Dismiss', tickets: 'Tickets',
+        toastTicket: (c) => `This opens the ticket sale of ${c}.`,
+        toastSite: 'This opens the film on ČSFD.',
+        toastRow: (c) => `This opens the screening on the website of ${c}.`,
+        toastDir: (c) => `This opens the way to ${c} in Google Maps.`,
+        mapHint: 'Click a cinema to see what’s on there today.', mapNothing: 'Nothing more today.',
+        directions: 'Directions', watchName: 'Rememberfilm', watchOn: 'Watched: its screenings are listed under Rememberfilm.',
+        watchOff: 'No longer watched.', watchLabel: (x) => `Watch for screenings of ${x}`,
+        siteTitle: 'Open on ČSFD',
+      },
+      cs: {
+        region: 'Interaktivní ukázka okna KYNO', search: 'Hledat film…', views: 'Zobrazení',
+        time: 'Podle času', film: 'Podle filmu', map: 'Mapa', all: 'Vše', allTitle: 'Zobrazit všechna kina',
+        cinemas: 'Kina', nCinemas: (n) => `${n} ${cz(n, 'kino', 'kina', 'kin')}`, want: 'Chci vidět',
+        travel: 'Doba cesty', today: 'Dnes', tomorrow: 'Zítra', range: '5 dní', rate: 'Ohodnotit',
+        ended: 'skončilo', endedLine: 'Skončené ↑', now: (x) => `Teď ${x}`, left: (x) => `zbývá ${x}`,
+        leave: (x) => `vyrazit ${x}`, late: 'nestihnete', only: 'jen', choose: 'Vybrat kina',
+        notFound: 'V programu vybraných kin nenalezeno.',
+        emptyDay: 'Tento den nic neodpovídá vybraným filtrům.',
+        matching: (n, q) => `${n} ${cz(n, 'projekce', 'projekce', 'projekcí')} pro „${q}“`,
+        watchCount: (n) => `${n} ${cz(n, 'hlídaný film', 'hlídané filmy', 'hlídaných filmů')}`,
+        watchNone: 'Zatím nehlídáte žádný film. Klikněte na zvoneček u filmu.',
+        noMatch: 'Teď žádná projekce neodpovídá.', anyCinema: 'kterékoli kino', anyTime: 'kdykoli',
+        seen: (x) => ['Viděli jste ', x, '?'], rateOn: 'Ohodnotit na ČSFD', dismiss: 'Skrýt',
+        tickets: 'Vstupenky',
+        toastTicket: (c) => `Otevře se prodej vstupenek kina ${c}.`,
+        toastSite: 'Otevře se stránka filmu na ČSFD.',
+        toastRow: (c) => `Otevře se projekce na webu kina ${c}.`,
+        toastDir: (c) => `Otevře se cesta do kina ${c} v Google Maps.`,
+        mapHint: 'Klikněte na kino a uvidíte, co se v něm dnes promítá.', mapNothing: 'Dnes už nic dalšího.',
+        directions: 'Trasa', watchName: 'Pamatováček', watchOn: 'Hlídáte: projekce najdete v Pamatováčku.',
+        watchOff: 'Už nehlídáte.', watchLabel: (x) => `Hlídat projekce filmu ${x}`,
+        siteTitle: 'Otevřít na ČSFD',
+      },
+    };
+    const lang = () => (document.body.dataset.lang === 'cs' ? 'cs' : 'en');
+    const t = (k, ...a) => { const v = TEXT[lang()][k]; return typeof v === 'function' ? v(...a) : v; };
+
+    // pos: the map's coordinates (from cinemas.js); travel: minutes, as typed in the Cinemas list
+    const CINEMAS = {
+      aero: { name: 'Aero', halls: ['Velký sál', 'Malý sál'], price: 170, pos: [540, 112], travel: 25, label: [0, 28, 'middle'] },
+      oko: { name: 'Bio Oko', halls: ['Velký sál', 'Malý sál'], price: 170, pos: [346, 44], travel: 20 },
+      lucerna: { name: 'Lucerna', halls: ['Velký sál', 'Malý sál'], price: 180, pos: [327, 179], travel: 25, label: [12, 16, 'start'] },
+      svetozor: { name: 'Světozor', halls: ['Velký sál', 'Malý sál'], price: 170, pos: [322, 174], travel: 25, label: [-13, -4, 'end'] },
+      pritomnost: { name: 'Přítomnost', halls: ['Sál 1', 'Sál 2'], price: 160, pos: [404, 155], travel: 25 },
+      kavalirka: { name: 'Kavalírka', halls: [''], price: 130, pos: [60, 259], travel: 40 },
+      atlas: { name: 'Atlas', halls: ['Velký sál', 'Malý sál'], price: 160, pos: [385, 105], travel: 30 },
+      pilotu: { name: 'Pilotů', halls: ['Sál A', 'Sál B', 'Sál C'], price: 150, pos: [424, 249], travel: 25 },
+      mat: { name: 'MAT', halls: [''], price: 140, pos: [296, 203], travel: 25, label: [0, 29, 'middle'] },
+    };
+    const IDS = Object.keys(CINEMAS);
+    const LATE_BY = 10;
+
+    const FILMS = {
+      linka: { title: 'Noční linka 97', en: 'Night Line 97', min: 101, avg: 78, hue: 225 },
+      stvanice: { title: 'Ostrov Štvanice', en: 'Štvanice Island', min: 78, avg: 71, hue: 160 },
+      kosmonaut: { title: 'Kosmonaut z Libně', en: 'The Cosmonaut from Libeň', min: 94, avg: 69, hue: 265 },
+      mlha: { title: 'Mlha nad Vltavou', en: 'Fog over the Vltava', min: 112, avg: 84, mine: 4, hue: 215 },
+      letna: { title: 'Sedm nocí na Letné', en: 'Seven Nights in Letná', min: 125, avg: 80, wanted: true, hue: 20 },
+      vez: { title: 'Žižkovská věž', en: 'The Žižkov Tower', min: 89, avg: 66, hue: 350 },
+      lode: { title: 'Papírové lodě', en: 'Paper Boats', min: 107, avg: 75, wanted: true, hue: 190 },
+      zima: { title: 'Holubí zima', en: 'Pigeon Winter', min: 96, avg: 73, wanted: true, hue: 200 },
+      kampa: { title: 'Ticho na Kampě', en: 'Silence on Kampa', min: 102, avg: 77, mine: 3, hue: 120 },
+      expres: { title: 'Smíchovský expres', en: 'Smíchov Express', min: 91, avg: 62, hue: 40 },
+    };
+    const FILM_IDS = Object.keys(FILMS);
+
+    // [day, start, film, cinema, hall, tags]: today as in the picture, plus a few later days
+    const FIXED = [
+      [0, '14:00', 'zima', 'svetozor', 'Malý sál'],
+      [0, '15:30', 'kampa', 'lucerna', 'Malý sál'],
+      [0, '16:15', 'expres', 'pilotu', 'Sál C'],
+      [0, '17:45', 'linka', 'aero', 'Velký sál'],
+      [0, '18:30', 'stvanice', 'pilotu', 'Sál B'],
+      [0, '19:20', 'kosmonaut', 'kavalirka', ''],
+      [0, '19:30', 'mlha', 'lucerna', 'Velký sál', ['ENG']],
+      [0, '19:45', 'letna', 'atlas', 'Velký sál', ['ENG']],
+      [0, '20:15', 'mlha', 'oko', 'Velký sál'],
+      [0, '20:30', 'vez', 'aero', 'Malý sál'],
+      [0, '21:00', 'lode', 'mat', '', ['35mm']],
+      [0, '21:00', 'lode', 'pritomnost', 'Sál 2'],
+      [0, '21:15', 'kampa', 'svetozor', 'Velký sál'],
+      [2, '17:30', 'mlha', 'pilotu', 'Sál A'],
+      [2, '19:45', 'letna', 'atlas', 'Velký sál', ['ENG']],
+      [3, '18:00', 'zima', 'oko', 'Malý sál'],
+      [4, '20:00', 'letna', 'oko', 'Velký sál'],
+      [5, '17:30', 'letna', 'aero', 'Velký sál'],
+    ];
+
+    const shows = new Map();
+    const add = (day, start, film, cinema, hall, tags = []) => {
+      const key = `${day}-${start}-${cinema}-${film}`;
+      if (!shows.has(key)) shows.set(key, { key, day, start, film, cinema, hall, tags, price: CINEMAS[cinema].price });
+    };
+    for (const [d, hm, film, cinema, hall, tags] of FIXED) add(d, T(hm), film, cinema, hall, tags);
+
+    // the other screenings: the same every time (a seeded random)
+    const seeded = (seed) => () => {
+      seed = (seed + 0x6d2b79f5) | 0;
+      let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+      x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+      return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+    };
+    const SLOTS = ['14:30', '15:45', '16:30', '17:00', '17:30', '18:00', '18:15', '18:45', '19:00', '19:30', '20:00', '20:15', '20:30', '21:00', '21:30'];
+    for (let d = 1; d <= 7; d++) {
+      const r = seeded(d * 7919);
+      const pick = (list) => list[Math.floor(r() * list.length)];
+      const n = 10 + Math.floor(r() * 5);
+      for (let i = 0; i < n; i++) {
+        const cinema = pick(IDS);
+        const tags = [];
+        if (cinema === 'mat' && r() < 0.5) tags.push('35mm');
+        if (r() < 0.18) tags.push('ENG');
+        add(d, T(pick(SLOTS)), pick(FILM_IDS), cinema, pick(CINEMAS[cinema].halls), tags);
+      }
+    }
+    const SHOWS = [...shows.values()].sort((a, b) => a.day - b.day || a.start - b.start || IDS.indexOf(a.cinema) - IDS.indexOf(b.cinema));
+
+    const S = {
+      view: 'time', mode: 'day', day: 0, q: '', selected: new Set(), wantedOnly: false, travelOn: true,
+      cinOpen: false, mapCinema: null, reminder: true,
+      watchers: [{ film: 'letna', cinemas: ['aero', 'oko', 'atlas'], from: T('17:00'), to: T('22:00') }],
+    };
+
+    let day0;
+    try { day0 = pragueToday(); } catch { const n = new Date(); day0 = Date.UTC(n.getFullYear(), n.getMonth(), n.getDate()); }
+    const dayName = (d) => (d === 0 ? t('today') : d === 1 ? t('tomorrow') : label(day0 + d * DAY, lang()));
+
+    function prog(s) {
+      if (s.day > 0) return { state: 'upcoming' };
+      const end = s.start + FILMS[s.film].min;
+      if (NOW >= end) return { state: 'ended' };
+      if (NOW >= s.start) return { state: 'running', p: Math.round(((NOW - s.start) / FILMS[s.film].min) * 100), left: end - NOW };
+      return { state: 'upcoming' };
+    }
+
+    // "Can I make it?": leave by start + late arrival − travel; shown within 90 min
+    function reach(s, p) {
+      if (!S.travelOn || s.day > 0 || p.state !== 'upcoming') return null;
+      const by = s.start + LATE_BY - CINEMAS[s.cinema].travel;
+      if (by < NOW) return { late: true };
+      return by - NOW <= 90 ? { by, hurry: by - NOW <= 10 } : null;
+    }
+
+    const picked = (s) => !S.selected.size || S.selected.has(s.cinema);
+    const shown = (s) => picked(s) && (!S.wantedOnly || FILMS[s.film].wanted);
+    const wantedCount = () =>
+      new Set(SHOWS.filter((s) => s.day < SOON_DAYS && picked(s) && FILMS[s.film].wanted && prog(s).state !== 'ended').map((s) => s.film)).size;
+    const watchMatches = (w) =>
+      SHOWS.filter((s) => s.film === w.film && prog(s).state === 'upcoming'
+        && (!w.cinemas.length || w.cinemas.includes(s.cinema))
+        && (w.from == null || s.start >= w.from) && (w.to == null || s.start <= w.to));
+    const watchTotal = () => S.watchers.reduce((n, w) => n + watchMatches(w).length, 0);
+    const isWatched = (film) => S.watchers.some((w) => w.film === film);
+
+    // ---- building elements
+
+    function h(tag, attrs, ...kids) {
+      const el = document.createElement(tag);
+      for (const [k, v] of Object.entries(attrs || {})) {
+        if (v == null || v === false) continue;
+        if (k === 'class') el.className = v;
+        else if (k === 'value') el.value = v;
+        else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+        else el.setAttribute(k, v === true ? '' : v);
+      }
+      for (const c of kids.flat(Infinity)) if (c != null && c !== false) el.append(c);
+      return el;
+    }
+
+    const NS = 'http://www.w3.org/2000/svg';
+    function sv(tag, attrs, ...kids) {
+      const el = document.createElementNS(NS, tag);
+      for (const [k, v] of Object.entries(attrs || {})) if (v != null) el.setAttribute(k, v);
+      el.append(...kids.flat().filter((k) => k != null));
+      return el;
+    }
+
+    const toastEl = h('div', { class: 'pp-toast', role: 'status', 'aria-live': 'polite' });
+    let toastTimer;
+    function toast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove('show'), 3200);
+    }
+
+    const btn = (attrs, ...kids) => h('button', { type: 'button', ...attrs }, ...kids);
+
+    const where = (s) => h('span', { class: 'pp-where' }, h('b', null, CINEMAS[s.cinema].name), s.hall ? h('span', { class: 'hall' }, ` · ${s.hall}`) : null);
+    const tagEls = (s) => s.tags.map((tag) => h('span', { class: tag === 'ENG' ? 'pp-tag eng' : 'pp-tag' }, tag));
+    const buy = (s, compact) =>
+      btn({ class: compact ? 'pp-buy compact' : 'pp-buy', 'data-k': `buy-${s.key}`, 'aria-label': `${t('tickets')} · ${CINEMAS[s.cinema].name}`, onclick: () => toast(t('toastTicket', CINEMAS[s.cinema].name)) },
+        compact ? null : `${s.price} Kč`);
+    const titleBtn = (s) =>
+      btn({ class: 'pp-title', 'data-k': `t-${s.key}`, title: FILMS[s.film].en, onclick: () => toast(t('toastRow', CINEMAS[s.cinema].name)) }, FILMS[s.film].title);
+
+    function sitePill(film, key, short) {
+      const f = FILMS[film];
+      return btn({ class: 'pp-site', 'data-k': `site-${key}`, title: t('siteTitle'), onclick: () => toast(t('toastSite')) },
+        h('b', null, short ? 'FD' : 'ČSFD'), h('span', { class: 'avg' }, `${f.avg} %`),
+        f.mine ? h('span', { class: 'mine' }, '★'.repeat(f.mine)) : null, f.wanted ? h('span', { class: 'want' }) : null);
+    }
+
+    function bell(film, key) {
+      const on = isWatched(film);
+      return btn({
+        class: on ? 'bell' : 'bell off', 'data-k': `bell-${key}`, 'aria-pressed': String(on),
+        'aria-label': t('watchLabel', FILMS[film].title), title: t('watchLabel', FILMS[film].title),
+        onclick: () => {
+          if (on) S.watchers = S.watchers.filter((w) => w.film !== film);
+          else S.watchers.push({ film, cinemas: [], from: null, to: null });
+          toast(t(on ? 'watchOff' : 'watchOn'));
+          render();
+        },
+      });
+    }
+
+    // ---- the header: search, views, filters
+
+    function cinemasLabel() {
+      const ids = IDS.filter((id) => S.selected.has(id));
+      if (!ids.length) return t('cinemas');
+      return ids.length <= 2 ? ids.map((id) => CINEMAS[id].name).join(', ') : t('nCinemas', ids.length);
+    }
+
+    function toggleCinema(id) {
+      const cur = S.selected.size ? new Set(S.selected) : new Set(IDS);
+      if (cur.has(id)) {
+        if (cur.size === 1) return render(); // the last one stays
+        cur.delete(id);
+      } else cur.add(id);
+      S.selected = cur.size === IDS.length ? new Set() : cur;
+      render();
+    }
+
+    function head() {
+      const want = wantedCount();
+      if (!want) S.wantedOnly = false;
+      return h('div', { class: 'pp-head' },
+        h('div', { class: 'pp-bar' },
+          h('span', { class: 'pp-name' }, 'KYNO'),
+          h('input', {
+            class: 'pp-search', type: 'search', 'data-k': 'q', value: S.q, placeholder: t('search'), 'aria-label': t('search'),
+            autocomplete: 'off', spellcheck: 'false',
+            oninput: (e) => { S.q = e.target.value; if (S.view === 'map') S.view = 'time'; render(); },
+            onkeydown: (e) => { if (e.key === 'Escape' && S.q) { e.preventDefault(); S.q = ''; render(); } },
+          }),
+          h('span', { class: 'pp-seg', role: 'group', 'aria-label': t('views') },
+            ['time', 'film', 'map'].map((v) => btn({
+              class: S.view === v ? 'on' : null, 'data-k': `view-${v}`, 'aria-pressed': String(S.view === v),
+              onclick: () => {
+                S.view = v;
+                S.cinOpen = false;
+                if (v === 'map') { S.q = ''; if (S.mode !== 'day' && S.mode !== 'all') S.mode = 'day'; }
+                render();
+              },
+            }, t(v)))),
+          h('span', { class: 'pp-icon', 'aria-hidden': 'true' }, '↻'),
+          h('span', { class: 'pp-icon', 'aria-hidden': 'true' }, '⚙')),
+        h('div', { class: 'pp-filters' },
+          btn({ class: S.selected.size ? 'pp-chip' : 'pp-chip on', 'data-k': 'all', 'aria-pressed': String(!S.selected.size), title: t('allTitle'), onclick: () => { S.selected = new Set(); render(); } }, t('all')),
+          btn({ class: S.selected.size ? 'pp-chip on' : 'pp-chip', 'data-k': 'cin', 'aria-expanded': String(S.cinOpen), onclick: () => { S.cinOpen = !S.cinOpen; render(); } }, `${cinemasLabel()} ▾`),
+          want ? btn({ class: S.wantedOnly ? 'pp-chip on' : 'pp-chip', 'data-k': 'want', 'aria-pressed': String(S.wantedOnly), onclick: () => { S.wantedOnly = !S.wantedOnly; render(); } },
+            t('want'), ' ', h('span', { class: 'pill' }, String(want))) : null,
+          btn({ class: S.travelOn ? 'pp-chip on' : 'pp-chip', 'data-k': 'travel', 'aria-pressed': String(S.travelOn), onclick: () => { S.travelOn = !S.travelOn; render(); } },
+            h('span', { class: 'clock' }), t('travel'))),
+        S.cinOpen ? cinemaPanel() : null);
+    }
+
+    function cinemaPanel() {
+      return h('div', { class: 'pp-pop', role: 'group', 'aria-label': t('choose') },
+        h('div', { class: 'pp-pop-title' }, t('choose')),
+        IDS.map((id) => h('div', { class: `pp-pop-line c-${id}` },
+          h('label', null,
+            h('input', { type: 'checkbox', 'data-k': `cb-${id}`, checked: !S.selected.size || S.selected.has(id), onchange: () => toggleCinema(id) }),
+            h('span', { class: 'dot' }), CINEMAS[id].name),
+          btn({ class: 'only', 'data-k': `only-${id}`, onclick: () => { S.selected = new Set([id]); render(); } }, t('only')))));
+    }
+
+    // ---- the sidebar: days, All, Rememberfilm, To rate
+
+    function side() {
+      const day = (d) => {
+        const on = S.mode === 'day' && !S.q && S.day === d;
+        return btn({ class: on ? 'pp-day on' : 'pp-day', 'data-k': `day-${d}`, 'aria-pressed': String(on), onclick: () => { S.mode = 'day'; S.day = d; S.q = ''; render(); } },
+          h('span', null, dayName(d)), h('span', { class: 'count' }, String(SHOWS.filter((s) => s.day === d && shown(s)).length)));
+      };
+      const allOn = S.mode === 'all' && !S.q;
+      const watched = watchTotal();
+      return h('div', { class: 'pp-side' },
+        [0, 1, 2, 3, 4, 5, 6, 7].map(day),
+        h('span', { class: 'pp-sep' }),
+        btn({ class: allOn ? 'pp-day on' : 'pp-day', 'data-k': 'day-all', 'aria-pressed': String(allOn), onclick: () => { S.mode = 'all'; S.q = ''; render(); } },
+          h('span', null, t('all')), h('span', { class: 'range' }, t('range'))),
+        h('span', { class: 'tab' }),
+        btn({ class: S.mode === 'watch' && !S.q ? 'pp-tab on' : 'pp-tab', 'data-k': 'tab-watch', onclick: () => { S.mode = 'watch'; S.q = ''; render(); } },
+          t('watchName'), watched ? h('span', { class: 'pill red' }, String(watched)) : null),
+        S.reminder ? btn({ class: S.mode === 'rate' && !S.q ? 'pp-tab on' : 'pp-tab', 'data-k': 'tab-rate', onclick: () => { S.mode = 'rate'; S.q = ''; render(); } },
+          h('span', { class: 'star' }, '★'), t('rate'), ' ', h('span', { class: 'pill' }, '1')) : null);
+    }
+
+    // ---- By time
+
+    function groupsOf(items) {
+      const m = new Map();
+      for (const s of items) {
+        const k = `${s.day}|${s.start}|${s.film}`;
+        if (!m.has(k)) m.set(k, []);
+        m.get(k).push(s);
+      }
+      return [...m.values()];
+    }
+
+    function row(g) {
+      const s = g[0];
+      const f = FILMS[s.film];
+      const p = prog(s);
+      const merged = g.length > 1;
+      const r = merged ? null : reach(s, p);
+      const cls = ['pp-row', merged ? 'merged' : `c-${s.cinema}`, p.state === 'ended' ? 'past' : '', p.state === 'running' ? 'running' : '', r?.late ? 'unreachable' : '']
+        .filter(Boolean).join(' ');
+      const small = p.state === 'ended' ? h('small', null, t('ended'))
+        : r ? h('small', { class: r.hurry ? 'hurry' : null }, r.late ? t('late') : t('leave', fmt(r.by))) : null;
+      const stripe = merged
+        ? h('span', { class: 'stripe', style: `background:linear-gradient(${g.map((x, i) => `var(--c-${x.cinema}) ${(i / g.length) * 100}% ${((i + 1) / g.length) * 100}%`).join(',')})` })
+        : null;
+      const sidecol = merged
+        ? h('span', { class: 'pp-sidecol' }, g.map((x) => h('span', { class: `side-line c-${x.cinema}` }, where(x), tagEls(x), p.state === 'upcoming' ? buy(x, true) : null)))
+        : h('span', { class: 'pp-sidecol' }, where(s),
+          p.state === 'running' ? h('span', { class: 'pp-state' }, t('left', fmtLeft(p.left)))
+            : h('span', { class: 'pp-tags' }, tagEls(s), p.state === 'upcoming' ? buy(s) : null));
+      return h('div', { class: cls, style: p.state === 'running' ? `--p:${p.p}%;--from:${Math.max(0, p.p - 12)}%` : null },
+        stripe,
+        h('span', { class: 'pp-time' }, fmt(s.start), small),
+        h('span', { class: 'pp-main' }, titleBtn(s), sitePill(s.film, s.key, true), bell(s.film, s.key), h('span', { class: 'pp-meta' }, fmtLen(f.min))),
+        sidecol);
+    }
+
+    function byTime(items, multi) {
+      const groups = groupsOf(items);
+      if (multi) {
+        let last = -1;
+        return groups.map((g) => {
+          const out = [];
+          if (g[0].day !== last) { last = g[0].day; out.push(h('div', { class: 'pp-dayhead' }, dayName(last))); }
+          out.push(row(g));
+          return out;
+        });
+      }
+      if (items[0]?.day !== 0) return groups.map(row);
+      const st = (g) => prog(g[0]).state;
+      return [
+        groups.filter((g) => st(g) === 'ended').map(row),
+        h('div', { class: 'pp-marker ended' }, t('endedLine')),
+        groups.filter((g) => st(g) === 'running').map(row),
+        h('div', { class: 'pp-marker now' }, t('now', fmt(NOW))),
+        groups.filter((g) => st(g) === 'upcoming').map(row),
+      ];
+    }
+
+    // ---- By film
+
+    function byFilm(items) {
+      const m = new Map();
+      for (const s of items) {
+        if (!m.has(s.film)) m.set(s.film, []);
+        m.get(s.film).push(s);
+      }
+      const next = (list) => Math.min(...list.filter((s) => prog(s).state !== 'ended').map((s) => s.day * 1440 + s.start));
+      return [...m.entries()].sort((a, b) => next(a[1]) - next(b[1])).map(([id, list]) => card(id, list));
+    }
+
+    function card(id, list) {
+      const f = FILMS[id];
+      const days = new Map();
+      for (const s of list) {
+        if (!days.has(s.day)) days.set(s.day, []);
+        days.get(s.day).push(s);
+      }
+      const poster = `background:radial-gradient(120% 40% at 30% 62%,hsl(${f.hue} 30% 88% / .7),transparent 70%),`
+        + `linear-gradient(180deg,hsl(${f.hue} 45% 18%) 0%,hsl(${f.hue} 35% 48%) 40%,hsl(${f.hue} 30% 72%) 56%,hsl(${f.hue + 15} 40% 28%) 57%,hsl(${f.hue + 15} 45% 12%) 100%)`;
+      return h('div', { class: 'pf' },
+        h('div', { class: 'pf-poster', style: poster }, h('span', null, f.title)),
+        h('div', { style: 'min-width:0' },
+          h('div', { class: 'pf-title' }, f.title, sitePill(id, `card-${id}`, false), bell(id, `card-${id}`)),
+          h('span', { class: 'pp-meta' }, fmtLen(f.min)),
+          h('div', { class: 'pf-days' }, [...days.entries()].map(([d, ds]) => h('div', { class: 'pf-day' },
+            h('span', { class: 'pf-date' }, dayName(d)),
+            h('div', { class: 'pf-shows' }, ds.map(chip)))))));
+    }
+
+    function chip(s) {
+      const p = prog(s);
+      const r = reach(s, p);
+      const cls = ['pf-show', `c-${s.cinema}`, p.state === 'ended' ? 'past' : '', p.state === 'running' ? 'running' : '', r?.late ? 'unreachable' : ''].filter(Boolean).join(' ');
+      const small = p.state === 'running' ? h('small', null, t('left', fmtLeft(p.left)))
+        : r ? h('small', { class: r.hurry ? 'hurry' : null }, r.late ? t('late') : t('leave', fmt(r.by))) : null;
+      return h('span', { class: cls, style: p.state === 'running' ? `--p:${p.p}%` : null },
+        h('span', { class: 't' }, fmt(s.start), small),
+        h('span', { class: 'info' }, h('b', null, CINEMAS[s.cinema].name), s.hall ? ` ${s.hall}` : null, tagEls(s)),
+        p.state === 'upcoming' ? buy(s, true) : null);
+    }
+
+    // ---- Map: today's program per cinema
+
+    // the streets, parks and river of the cinemas section's map (#prague-base), copied once
+    let osmCopy;
+    function osmBase() {
+      if (osmCopy === undefined) {
+        const g = document.getElementById('prague-base');
+        osmCopy = g ? g.cloneNode(true) : null;
+        if (osmCopy) osmCopy.removeAttribute('id');
+      }
+      return osmCopy ? osmCopy.cloneNode(true) : null;
+    }
+
+    function mapView() {
+      const ids = IDS.filter((id) => !S.selected.size || S.selected.has(id));
+      if (S.mapCinema && !ids.includes(S.mapCinema)) S.mapCinema = null;
+      // wider than the cinemas section's map (0–600), so that it fills the popup's width
+      const svg = sv('svg', { viewBox: '-60 0 720 290', role: 'group' },
+        osmBase(),
+        ids.map((id) => {
+          const c = CINEMAS[id];
+          const [x, y] = c.pos;
+          const [dx, dy, anchor] = c.label || [14, 5, 'start'];
+          const g = sv('g', { class: `pin c-${id}${S.mapCinema === id ? ' sel' : ''}`, tabindex: '0', role: 'button', 'aria-label': c.name, 'data-k': `pin-${id}` },
+            sv('circle', { class: 'halo', cx: x, cy: y, r: '16' }),
+            sv('circle', { class: 'dotc', cx: x, cy: y, r: '7' }),
+            sv('text', { x: x + dx, y: y + dy, 'text-anchor': anchor }, c.name));
+          const open = () => { S.mapCinema = id; render(); };
+          g.addEventListener('click', open);
+          g.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } });
+          return g;
+        }),
+        sv('text', { class: 'credit', x: '656', y: '286', 'text-anchor': 'end' }, '© OpenStreetMap'));
+      let cardEl;
+      if (!S.mapCinema) cardEl = h('div', { class: 'pp-empty' }, t('mapHint'));
+      else {
+        const id = S.mapCinema;
+        const today = SHOWS.filter((s) => s.day === 0 && s.cinema === id && shown(s) && prog(s).state !== 'ended');
+        cardEl = h('div', { class: `c-${id}` },
+          h('div', { class: 'pmap-head' }, h('b', null, CINEMAS[id].name),
+            btn({ class: 'pp-chip', 'data-k': 'dir', onclick: () => toast(t('toastDir', CINEMAS[id].name)) }, h('span', { class: 'pin-icon' }), t('directions'))),
+          today.length ? groupsOf(today).map(row) : h('div', { class: 'pp-empty' }, t('mapNothing')));
+      }
+      return h('div', { class: 'pmap' }, svg, h('div', { class: 'pmap-card demo-list', 'data-ctx': `map-${S.mapCinema}` }, cardEl));
+    }
+
+    // ---- Rememberfilm and To rate
+
+    function watchList() {
+      const out = [h('div', { class: 'pw-head' }, h('b', null, t('watchName')), h('span', null, t('watchCount', S.watchers.length)))];
+      if (!S.watchers.length) out.push(h('div', { class: 'pp-empty' }, t('watchNone')));
+      for (const w of S.watchers) {
+        const f = FILMS[w.film];
+        const names = w.cinemas.length ? w.cinemas.map((id) => CINEMAS[id].name).join(', ') : t('anyCinema');
+        const times = w.from != null ? `${fmt(w.from)}–${fmt(w.to)}` : t('anyTime');
+        const matches = watchMatches(w); // the cinema filter doesn't apply here, as in the extension
+        out.push(h('div', { class: 'pw-film' },
+          h('div', { class: 'pw-title' }, bell(w.film, `w-${w.film}`), f.title),
+          h('span', { class: 'pp-meta' }, `${names} · ${times}`)));
+        if (!matches.length) out.push(h('div', { class: 'pp-empty', style: 'padding:14px' }, t('noMatch')));
+        for (const s of matches) {
+          out.push(h('div', { class: `pp-row c-${s.cinema}` },
+            h('span', { class: 'pp-time when' }, h('small', null, dayName(s.day)), fmt(s.start)),
+            h('span', { class: 'pp-main' }, where(s)),
+            h('span', { class: 'pp-tags' }, tagEls(s), buy(s))));
+        }
+      }
+      return out;
+    }
+
+    function rateList() {
+      if (!S.reminder) return h('div', { class: 'pp-empty' }, '—');
+      return h('div', { class: 'rate c-aero', style: 'border-bottom:1px solid var(--p-line)' },
+        h('span', { class: 'text' }, h('span', null, t('seen', h('b', null, FILMS.linka.title))), h('span', { class: 'pp-meta' }, `Aero · ${fmt(T('17:45'))}`)),
+        btn({ class: 'pp-site', 'data-k': 'rate-site', onclick: () => toast(t('toastSite')) }, t('rateOn')),
+        btn({ class: 'x', 'data-k': 'rate-x', 'aria-label': t('dismiss'), title: t('dismiss'), onclick: () => { S.reminder = false; S.mode = 'day'; S.day = 0; render(); } }, '✕'));
+    }
+
+    // ---- the list area
+
+    function listArea() {
+      const q = S.q.trim();
+      let ctx; let bar = null; let content;
+      const listOf = (items, multi) => (S.view === 'film' ? byFilm(items) : byTime(items, multi));
+      if (q) {
+        const pq = plain(q);
+        const items = SHOWS.filter((s) => picked(s) && prog(s).state !== 'ended' && (plain(FILMS[s.film].title).includes(pq) || plain(FILMS[s.film].en).includes(pq)));
+        ctx = 'search';
+        bar = t('matching', items.length, q);
+        content = items.length ? listOf(items, true) : h('div', { class: 'pp-empty' }, t('notFound'));
+      } else if (S.mode === 'watch') {
+        ctx = 'watch';
+        content = watchList();
+      } else if (S.mode === 'rate') {
+        ctx = 'rate';
+        content = rateList();
+      } else if (S.mode === 'all') {
+        ctx = `all-${S.view}`;
+        const items = SHOWS.filter((s) => s.day < 5 && shown(s));
+        content = items.length ? listOf(items, true) : h('div', { class: 'pp-empty' }, t('emptyDay'));
+      } else {
+        ctx = `day-${S.day}-${S.view}`;
+        const items = SHOWS.filter((s) => s.day === S.day && shown(s));
+        content = items.length ? listOf(items, false) : h('div', { class: 'pp-empty' }, t('emptyDay'));
+      }
+      return h('div', { class: 'demo-list', 'data-ctx': ctx }, bar ? h('div', { class: 'pp-listbar' }, bar) : null, content);
+    }
+
+    // ---- drawing: the same list keeps its scroll, a new one opens at the Ended line;
+    // the focused control is found again by its data-k
+
+    const root = h('div');
+    function render() {
+      const active = document.activeElement;
+      const k = active && demo.contains(active) ? active.getAttribute('data-k') : null;
+      const caret = active && active.tagName === 'INPUT' && active.type === 'search' ? active.selectionStart : null;
+      const old = root.querySelector('.demo-list');
+      const oldCtx = old?.dataset.ctx;
+      const oldTop = old?.scrollTop || 0;
+
+      root.replaceChildren(head(), S.view === 'map' && !S.q.trim()
+        ? h('div', { class: 'pp-body', style: 'grid-template-columns:minmax(0,1fr)' }, mapView())
+        : h('div', { class: 'pp-body' }, side(), listArea()));
+
+      const list = root.querySelector('.demo-list');
+      if (list && list.isConnected) {
+        if (list.dataset.ctx === oldCtx) list.scrollTop = oldTop;
+        else {
+          const m = list.querySelector('.pp-marker.ended');
+          list.scrollTop = m ? m.offsetTop - 2 : 0;
+        }
+      }
+      if (k) {
+        const el = root.querySelector(`[data-k="${CSS.escape(k)}"]`);
+        if (el) {
+          el.focus({ preventScroll: true });
+          if (caret != null && el.setSelectionRange) el.setSelectionRange(caret, caret);
+        }
+      }
+      demo.setAttribute('aria-label', t('region'));
+      if (badge) {
+        const n = watchTotal();
+        badge.textContent = String(n);
+        badge.hidden = !n;
+      }
+    }
+
+    render(); // into the detached root first: if it throws, the static picture stays
+    demo.replaceChildren(root, toastEl);
+    demo.classList.add('live');
+    const ended = root.querySelector('.pp-marker.ended');
+    if (ended) ended.closest('.demo-list').scrollTop = ended.offsetTop - 2;
+    setTimeout(() => demo.classList.add('settled'), 2500);
+
+    document.addEventListener('click', (e) => {
+      if (S.cinOpen && !e.target.closest('.pp-pop') && !e.target.closest('[data-k="cin"]')) {
+        S.cinOpen = false;
+        render();
+      }
+    });
+    demo.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && S.cinOpen) {
+        S.cinOpen = false;
+        render();
+        root.querySelector('[data-k="cin"]')?.focus();
+      }
+    });
+    renderDemo = render;
+  }
+
+  try {
+    initDemo();
+  } catch (e) {
+    console.error('KYNO demo:', e); // the static picture stays
+  }
+</script>
+</body>
+</html>
