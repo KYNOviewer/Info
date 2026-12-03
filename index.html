@@ -404,7 +404,7 @@
 
   .ticket:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
 
-  /* the store link: set STORE_URL in the script once the extension is published */
+  /* the store link: STORE_URL in the script (empty: "Coming soon") */
   body:not(.in-store) .ready,
   body.in-store .soon { display: none !important; }
 
@@ -2187,9 +2187,9 @@
 </footer>
 
 <script>
-  // The Chrome Web Store listing. Once the extension is published, put its address
-  // here: the buttons then link to it and read "Add to Chrome".
-  const STORE_URL = '';
+  // The Chrome Web Store listing: the buttons link to it and read "Add to Chrome".
+  // Empty, they read "Get KYNO" and the page says "Coming soon".
+  const STORE_URL = 'https://chromewebstore.google.com/detail/bleeihblcndehkfladkoknokgmhdjpkj';
 
   if (STORE_URL) {
     for (const a of document.querySelectorAll('a[data-store]')) {
