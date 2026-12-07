@@ -313,6 +313,9 @@
     letter-spacing: 0.02em;
   }
 
+  /* the note's parts wrap whole ("English and Czech" stays on one line) */
+  .note > span > span { white-space: nowrap; }
+
   .more-link {
     color: var(--fg);
     font-weight: 600;
@@ -404,9 +407,16 @@
 
   .ticket:focus-visible { outline: 2px solid var(--fg); outline-offset: 4px; }
 
-  /* the store link: STORE_URL in the script (empty: "Coming soon") */
+  /* the store link: STORE_URL, on Firefox FIREFOX_URL, in the script (empty: "Coming soon") */
   body:not(.in-store) .ready,
   body.in-store .soon { display: none !important; }
+
+  /* Firefox: .ff-yes once FIREFOX_URL is set (the browser lists name Firefox), .ff-no before;
+     .br-firefox for a visitor on Firefox (body.on-firefox), .br-chrome for the rest */
+  body:not(.ff-listed) .ff-yes,
+  body.ff-listed .ff-no,
+  body:not(.on-firefox) .br-firefox,
+  body.on-firefox .br-chrome { display: none !important; }
 
   /* the nine cinemas as a strip of their colours */
   .strip {
@@ -1545,6 +1555,10 @@
     transform: rotate(-2deg);
   }
 
+  .cta-band .other-store { margin-top: 22px; font: 0.8rem/1.4 var(--mono); letter-spacing: 0.02em; }
+  .cta-band .other-store a { color: var(--band-fg); text-decoration: none; border-bottom: 1px solid var(--band-muted); }
+  .cta-band .other-store a:hover { border-color: var(--band-fg); }
+
   /* ---------- footer ---------- */
 
   footer { padding-block: 40px 56px; color: var(--muted); font-size: 0.9rem; }
@@ -1632,13 +1646,13 @@
             <a class="ticket" href="#install" data-store>
               <span class="main">
                 <span class="soon"><span lang="en">Get KYNO</span><span lang="cs">KYNO</span></span>
-                <span class="ready"><span lang="en">Add to Chrome</span><span lang="cs">Přidat do Chrome</span></span>
+                <span class="ready"><span class="br-chrome"><span lang="en">Add to Chrome</span><span lang="cs">Přidat do Chrome</span></span><span class="br-firefox"><span lang="en">Add to Firefox</span><span lang="cs">Přidat do Firefoxu</span></span></span>
               </span>
               <span class="stub"><span lang="en">Free</span><span lang="cs">Zdarma</span></span>
             </a>
             <a class="more-link" href="#features"><span lang="en">See what it does</span><span lang="cs">Co dokáže</span></a>
           </div>
-          <p class="note"><span lang="en">No account · Chrome, Brave, Edge · English and Czech</span><span lang="cs">Bez účtu · Chrome, Brave, Edge · česky i anglicky</span></p>
+          <p class="note"><span lang="en"><span>No account</span> · <span>Chrome, Brave, Edge<span class="ff-yes">, Firefox</span></span> · <span>English and Czech</span></span><span lang="cs"><span>Bez účtu</span> · <span>Chrome, Brave, Edge<span class="ff-yes">, Firefox</span></span> · <span>česky i anglicky</span></span></p>
         </div>
 
         <figure class="shot" style="margin:0">
@@ -2134,8 +2148,10 @@
         </details>
         <details>
           <summary><span lang="en">Which browsers are supported?</span><span lang="cs">Jaké prohlížeče jsou podporovány?</span></summary>
-          <p lang="en">Chrome, Brave and Edge on a computer. Versions for Firefox and for Safari on iPhone are in preparation.</p>
-          <p lang="cs">V Chrome, Brave a Edge na počítači. Verze pro Firefox a pro Safari na iPhonu se připravují.</p>
+          <p lang="en" class="ff-no">Chrome, Brave and Edge on a computer. Versions for Firefox and for Safari on iPhone are in preparation.</p>
+          <p lang="cs" class="ff-no">V Chrome, Brave a Edge na počítači. Verze pro Firefox a pro Safari na iPhonu se připravují.</p>
+          <p lang="en" class="ff-yes">Chrome, Brave, Edge and Firefox on a computer. A version for Safari on iPhone is in preparation.</p>
+          <p lang="cs" class="ff-yes">V Chrome, Brave, Edge a Firefoxu na počítači. Verze pro Safari na iPhonu se připravuje.</p>
         </details>
         <details>
           <summary><span lang="en">Do I need a ČSFD or Letterboxd account?</span><span lang="cs">Potřebuji účet na ČSFD nebo Letterboxd?</span></summary>
@@ -2161,15 +2177,17 @@
     <div class="wrap">
       <div>
         <h2><span lang="en">Tonight’s program is one click away</span><span lang="cs">Dnešní program je na dosah jednoho kliknutí</span></h2>
-        <p lang="en">Free and without an account. For Chrome, Brave and Edge.</p>
-        <p lang="cs">Zdarma a bez účtu. Pro Chrome, Brave a Edge.</p>
+        <p lang="en">Free and without an account. For Chrome, Brave<span class="ff-no"> and Edge</span><span class="ff-yes">, Edge and Firefox</span>.</p>
+        <p lang="cs">Zdarma a bez účtu. Pro Chrome, Brave<span class="ff-no"> a Edge</span><span class="ff-yes">, Edge a Firefox</span>.</p>
       </div>
       <div>
         <a class="ticket ready" href="#install" data-store>
-          <span class="main"><span lang="en">Add to Chrome</span><span lang="cs">Přidat do Chrome</span></span>
+          <span class="main"><span class="br-chrome"><span lang="en">Add to Chrome</span><span lang="cs">Přidat do Chrome</span></span><span class="br-firefox"><span lang="en">Add to Firefox</span><span lang="cs">Přidat do Firefoxu</span></span></span>
           <span class="stub"><span lang="en">Free</span><span lang="cs">Zdarma</span></span>
         </a>
-        <span class="stamp soon"><span lang="en">Coming soon to the Chrome Web Store</span><span lang="cs">Brzy v Internetovém obchodě Chrome</span></span>
+        <span class="stamp soon"><span class="br-chrome"><span lang="en">Coming soon to the Chrome Web Store</span><span lang="cs">Brzy v Internetovém obchodě Chrome</span></span><span class="br-firefox"><span lang="en">Coming soon to Firefox</span><span lang="cs">Brzy i pro Firefox</span></span></span>
+        <!-- the other browser's store: shown by the script when that listing is set -->
+        <p class="other-store" hidden><a href="#install" data-other-store><span class="br-chrome"><span lang="en">Using Firefox? Get KYNO for Firefox</span><span lang="cs">Používáte Firefox? KYNO pro Firefox</span></span><span class="br-firefox"><span lang="en">Also for Chrome, Brave and Edge</span><span lang="cs">Také pro Chrome, Brave a Edge</span></span> →</a></p>
       </div>
     </div>
   </section>
@@ -2187,17 +2205,35 @@
 </footer>
 
 <script>
-  // The Chrome Web Store listing: the buttons link to it and read "Add to Chrome".
-  // Empty, they read "Get KYNO" and the page says "Coming soon".
+  // The store listings. The buttons link to the visitor's browser's: Firefox's on Firefox (and its forks, which
+  // install from it too), the Chrome Web Store elsewhere (Brave and Edge install from it), and read "Add to …".
+  // Where it is empty, they read "Get KYNO" and the page says "Coming soon". The other browser's listing is a
+  // link under the closing ticket.
   const STORE_URL = 'https://chromewebstore.google.com/detail/bleeihblcndehkfladkoknokgmhdjpkj';
+  // Firefox Add-ons, without a locale in the path, so the site opens in the visitor's language. Set, the page also
+  // names Firefox among the browsers; empty, it says "Coming soon to Firefox".
+  const FIREFOX_URL = 'https://addons.mozilla.org/firefox/addon/kyno-viewer/';
 
-  if (STORE_URL) {
-    for (const a of document.querySelectorAll('a[data-store]')) {
-      a.href = STORE_URL;
-      a.target = '_blank';
-      a.rel = 'noopener';
-    }
+  const onFirefox = /\bFirefox\//.test(navigator.userAgent);
+  const storeUrl = onFirefox ? FIREFOX_URL : STORE_URL;
+  const otherUrl = onFirefox ? STORE_URL : FIREFOX_URL;
+
+  function linkOut(a, url) {
+    a.href = url;
+    a.target = '_blank';
+    a.rel = 'noopener';
+  }
+
+  document.body.classList.toggle('on-firefox', onFirefox);
+  document.body.classList.toggle('ff-listed', Boolean(FIREFOX_URL));
+  if (storeUrl) {
+    for (const a of document.querySelectorAll('a[data-store]')) linkOut(a, storeUrl);
     document.body.classList.add('in-store');
+  }
+  if (otherUrl) {
+    const a = document.querySelector('a[data-other-store]');
+    linkOut(a, otherUrl);
+    a.parentElement.hidden = false;
   }
 
   // ---- language: #cs or #en in the address, else the last choice, else the browser's
